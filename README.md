@@ -2,7 +2,16 @@
 
 AI-powered wellness & lifestyle commerce platform — unified marketplace for salons, gyms, spas, yoga studios, beauty clinics, and wellness centers.
 
-> See [docs/PRD.md](docs/PRD.md) for the full product requirements & architecture document.
+## Documentation
+
+| Doc | Purpose |
+| --- | --- |
+| **[CLAUDE.md](CLAUDE.md)** | Primary entry point for AI agents (Claude Code, Cursor, etc.) — start here. |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System diagram, data model, request flows. |
+| [docs/FEATURES.md](docs/FEATURES.md) | Every feature, where the code lives, what to know. |
+| [docs/CONVENTIONS.md](docs/CONVENTIONS.md) | Code rules + non-obvious patterns + pitfalls. |
+| [docs/DEV_SETUP.md](docs/DEV_SETUP.md) | Get running locally in ~15 minutes. |
+| [docs/PRD.md](docs/PRD.md) | Original requirements doc. Vision, not current state. |
 
 ---
 
@@ -89,4 +98,10 @@ Modular monolith now, microservice-ready later. See [docs/PRD.md §4 & §11](doc
 
 ## Status
 
-🚧 **Pre-alpha** — this is a scaffolded skeleton. No business logic yet.
+Active development. The five apps (api, web, mobile, merchant, admin)
+all run; the major features (auth, vendor onboarding with regions + KYC,
+bookings + cancellations + reschedules, promotions, gift cards, reviews,
+AI Concierge, admin analytics) are implemented end-to-end. Migration
+chain through `0014_promotions_currency`.
+
+See [docs/FEATURES.md](docs/FEATURES.md) for the current feature surface.

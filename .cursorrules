@@ -1,0 +1,31 @@
+You are working in the Revibe monorepo — a wellness/lifestyle marketplace
+(salons, spas, gyms, etc.) with a Python FastAPI backend and Next.js +
+Expo frontends.
+
+Before making non-trivial changes, read these in order:
+
+1. `CLAUDE.md` (root) — project overview, structure, conventions, gotchas
+2. `docs/ARCHITECTURE.md` — system + data model
+3. `docs/FEATURES.md` — feature-by-feature with code pointers
+4. `docs/CONVENTIONS.md` — code rules and pitfalls
+5. `docs/DEV_SETUP.md` — how to run locally + test credentials
+
+The PRD in `docs/PRD.md` captures the original vision; the code has
+evolved past it. Treat code + the docs above as ground truth.
+
+Key non-obvious things to know:
+
+- Every priced row carries its own ISO-4217 currency. Never hardcode `$`.
+  Use `formatPrice(cents, currency)`.
+- Regions (country + currency) are declared per vendor; locations belong
+  to regions; the merchant's active region drives currency throughout.
+- Soft deletes everywhere — always filter `deleted_at IS NULL`.
+- Service providers (storage, sms, search) are module-level globals
+  accessed via `get_*_provider()` so tests can `monkeypatch` them.
+- OTP hashing uses keyed HMAC-SHA256 — passlib was removed due to
+  bcrypt 5+ incompatibility.
+- Dev OTP `000000` works when `ENVIRONMENT=development`.
+- Submit-for-review gates: ≥1 region, every region has a shop with a
+  cover image, all 4 KYC docs uploaded.
+
+When you add a feature, update `docs/FEATURES.md` in the same commit.
