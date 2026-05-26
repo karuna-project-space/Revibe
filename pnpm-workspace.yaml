@@ -1,0 +1,7 @@
+packages:
+  - "apps/mobile"
+  - "apps/admin"
+  - "apps/merchant"
+  - "apps/realtime"
+  - "apps/web"
+  - "packages/*"

@@ -1,0 +1,11 @@
+{
+  "extends": "@revibe/tsconfig/react-native.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": ["src/**/*", "app/**/*", "*.ts", "*.tsx"],
+  "exclude": ["node_modules", ".expo", "dist"]
+}

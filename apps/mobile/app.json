@@ -1,0 +1,38 @@
+{
+  "expo": {
+    "name": "Revibe",
+    "slug": "revibe",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "revibe",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "splash": {
+      "resizeMode": "cover",
+      "backgroundColor": "#0a0a0a"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.revibe.app"
+    },
+    "android": {
+      "package": "com.revibe.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#0a0a0a"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Allow Revibe to use your location to find nearby salons and studios."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background: #1a100a;
+  color: #f5ebd8;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  .input {
+    @apply w-full rounded-2xl border border-bg-elevated bg-bg-surface px-4 py-3 text-cream placeholder:text-cream-dim focus:border-accent focus:outline-none;
+    font-family: var(--font-inter);
+  }
+  .eyebrow {
+    @apply text-[11px] uppercase tracking-widest text-accent;
+    font-family: var(--font-inter);
+  }
+  .h1-display {
+    font-family: var(--font-fraunces);
+    @apply text-5xl font-bold tracking-tight text-cream;
+  }
+  .h2-display {
+    font-family: var(--font-fraunces);
+    @apply text-3xl font-bold tracking-tight text-cream;
+  }
+  .italic-accent {
+    font-family: var(--font-fraunces);
+    font-style: italic;
+    @apply text-accent;
+  }
+}
