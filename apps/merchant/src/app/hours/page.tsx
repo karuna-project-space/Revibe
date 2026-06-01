@@ -97,12 +97,12 @@ export default function HoursPage() {
         closed.
       </p>
 
-      <div className="overflow-hidden rounded-3xl border border-neutral-800 bg-bg-surface">
+      <div className="overflow-hidden rounded-3xl border border-bg-muted bg-bg-surface">
         {draft.map((h, idx) => (
           <div
             key={h.day_of_week}
             className={`flex flex-wrap items-center gap-4 px-6 py-5 ${
-              idx !== 0 ? 'border-t border-neutral-800' : ''
+              idx !== 0 ? 'border-t border-bg-muted' : ''
             }`}
           >
             <span className="w-32 text-cream">
@@ -133,7 +133,7 @@ export default function HoursPage() {
                 onChange={(e) =>
                   update(h.day_of_week, { open_time: toServerTime(e.target.value) })
                 }
-                className="rounded-xl border border-neutral-800 bg-transparent px-3 py-2 text-sm text-cream outline-none focus:border-accent"
+                className="rounded-xl border border-bg-muted bg-transparent px-3 py-2 text-sm text-cream outline-none focus:border-accent"
               />
               <span className="text-cream-dim">–</span>
               <input
@@ -143,7 +143,7 @@ export default function HoursPage() {
                 onChange={(e) =>
                   update(h.day_of_week, { close_time: toServerTime(e.target.value) })
                 }
-                className="rounded-xl border border-neutral-800 bg-transparent px-3 py-2 text-sm text-cream outline-none focus:border-accent"
+                className="rounded-xl border border-bg-muted bg-transparent px-3 py-2 text-sm text-cream outline-none focus:border-accent"
               />
             </div>
           </div>
@@ -181,7 +181,7 @@ function Toggle({
     >
       <span
         className={`relative inline-flex h-6 w-11 items-center rounded-full transition ${
-          checked ? 'bg-accent' : 'bg-neutral-700'
+          checked ? 'bg-accent' : 'bg-bg-muted'
         }`}
       >
         <span

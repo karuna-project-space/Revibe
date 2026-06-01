@@ -35,7 +35,7 @@ export default function GiftCardsPage() {
       </p>
 
       {isLoading ? (
-        <p className="mt-10 text-neutral-400">Loading…</p>
+        <p className="mt-10 text-cream-muted">Loading…</p>
       ) : (
         <OfferingForm
           initial={offering}
@@ -102,10 +102,10 @@ function OfferingForm({
       (Number(minDollars) > 0 && Number(minDollars) <= Number(maxDollars)));
 
   return (
-    <section className="mt-10 rounded-3xl border border-neutral-800 bg-bg-surface p-8">
+    <section className="mt-10 rounded-3xl border border-bg-muted bg-bg-surface p-8">
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold tracking-tight">Configuration</h2>
-        <label className="flex items-center gap-2 text-sm text-neutral-300">
+        <label className="flex items-center gap-2 text-sm text-cream-muted">
           <input
             type="checkbox"
             checked={isActive}
@@ -150,7 +150,7 @@ function OfferingForm({
           />
         </Field>
         <Field label="Allow custom amounts">
-          <label className="mt-2 flex items-center gap-2 text-sm text-neutral-300">
+          <label className="mt-2 flex items-center gap-2 text-sm text-cream-muted">
             <input
               type="checkbox"
               checked={allowCustom}
@@ -193,7 +193,7 @@ function OfferingForm({
       <button
         onClick={() => mutation.mutate()}
         disabled={!valid || mutation.isPending}
-        className="mt-8 w-full rounded-2xl bg-accent py-3 font-medium text-bg disabled:opacity-50"
+        className="btn-gradient mt-8 w-full"
       >
         {mutation.isPending
           ? 'Saving…'
@@ -216,8 +216,8 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="text-xs uppercase tracking-widest text-neutral-400">{label}</span>
-      {hint && <span className="block text-xs text-neutral-500">{hint}</span>}
+      <span className="text-xs uppercase tracking-widest text-cream-muted">{label}</span>
+      {hint && <span className="block text-xs text-cream-muted">{hint}</span>}
       <div className="mt-1">{children}</div>
     </label>
   );

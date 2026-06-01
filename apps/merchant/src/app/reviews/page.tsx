@@ -48,14 +48,14 @@ export default function ReviewsPage() {
       }
     >
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="rounded-3xl border border-neutral-800 bg-bg-surface p-7 lg:col-span-1">
+        <div className="rounded-3xl border border-bg-muted bg-bg-surface p-7 lg:col-span-1">
           <p className="text-[10px] uppercase tracking-widest text-cream-dim">
             Overall
           </p>
           <div className="mt-3 flex items-baseline gap-2">
             <p
               className="text-[56px] leading-[56px] text-cream"
-              style={{ fontFamily: 'var(--font-fraunces)', fontWeight: 700 }}
+              style={{ fontFamily: 'var(--font-inter)', fontWeight: 700 }}
             >
               {stats?.rating_avg !== null && stats?.rating_avg !== undefined
                 ? stats.rating_avg.toFixed(2)
@@ -75,7 +75,7 @@ export default function ReviewsPage() {
               return (
                 <div key={star} className="flex items-center gap-3">
                   <span className="w-6 text-xs text-cream-dim">{star}★</span>
-                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-neutral-800">
+                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-bg-elevated">
                     <div
                       className="h-full rounded-full bg-accent"
                       style={{ width: `${pct}%` }}
@@ -91,7 +91,7 @@ export default function ReviewsPage() {
         </div>
 
         <div className="lg:col-span-2">
-          <div className="flex flex-wrap gap-2 border-b border-neutral-800 pb-4">
+          <div className="flex flex-wrap gap-2 border-b border-bg-muted pb-4">
             {(['all', '5', '4', '3', '2', '1'] as Filter[]).map((f) => (
               <button
                 key={f}
@@ -99,7 +99,7 @@ export default function ReviewsPage() {
                 className={
                   filter === f
                     ? 'rounded-full bg-cream px-4 py-2 text-sm text-ink'
-                    : 'rounded-full border border-neutral-800 px-4 py-2 text-sm text-cream-muted hover:text-cream'
+                    : 'rounded-full border border-bg-muted px-4 py-2 text-sm text-cream-muted hover:text-cream'
                 }
               >
                 {f === 'all' ? 'All' : `${f}★`}
@@ -113,7 +113,7 @@ export default function ReviewsPage() {
             <p
               className="mt-16 text-center text-base text-cream-dim"
               style={{
-                fontFamily: 'var(--font-fraunces)',
+                fontFamily: 'var(--font-inter)',
                 fontStyle: 'italic',
               }}
             >
@@ -136,7 +136,7 @@ export default function ReviewsPage() {
 
 function ReviewRow({ review }: { review: VendorReview }) {
   return (
-    <li className="rounded-3xl border border-neutral-800 bg-bg-surface p-6">
+    <li className="rounded-3xl border border-bg-muted bg-bg-surface p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <Stars rating={review.rating} />
@@ -157,7 +157,7 @@ function ReviewRow({ review }: { review: VendorReview }) {
       {review.body && (
         <p
           className="mt-4 text-base leading-7 text-cream"
-          style={{ fontFamily: 'var(--font-fraunces)' }}
+          style={{ fontFamily: 'var(--font-inter)' }}
         >
           “{review.body}”
         </p>

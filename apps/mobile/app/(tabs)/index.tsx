@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { formatPrice } from '@/api/booking';
 import { type SearchHit, type VendorCategory, search } from '@/api/search';
+import { GradientBackground } from '@/components/GradientBackground';
 import { useLocation } from '@/hooks/useLocation';
 import { useRegion } from '@/lib/region';
 
@@ -66,7 +67,8 @@ export default function HomeScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-bg" edges={['top']}>
+    <GradientBackground variant="app">
+      <SafeAreaView className="flex-1" edges={['top']}>
       <ScrollView
         contentContainerStyle={{ paddingBottom: 32 }}
         showsVerticalScrollIndicator={false}
@@ -79,12 +81,12 @@ export default function HomeScreen() {
             Good day
           </Text>
           <Text
-            style={{ fontFamily: 'Fraunces_700Bold' }}
+            style={{ fontFamily: 'Inter_700Bold' }}
             className="mt-4 text-[44px] leading-[48px] text-cream"
           >
             Take an{'\n'}
             <Text
-              style={{ fontFamily: 'Fraunces_400Italic_opsz72' }}
+              style={{ fontFamily: 'Inter_500Medium' }}
               className="text-accent"
             >
               easy hour
@@ -100,7 +102,7 @@ export default function HomeScreen() {
         >
           <View className="p-7">
             <View className="flex-row items-center gap-2">
-              <Feather name="message-circle" size={14} color="#8a6b3a" />
+              <Feather name="message-circle" size={14} color="#2b6fc4" />
               <Text
                 style={{ fontFamily: 'Inter_500Medium' }}
                 className="text-[11px] uppercase tracking-widest text-accent-deep"
@@ -109,13 +111,13 @@ export default function HomeScreen() {
               </Text>
             </View>
             <Text
-              style={{ fontFamily: 'Fraunces_700Bold' }}
+              style={{ fontFamily: 'Inter_700Bold' }}
               className="mt-4 text-[28px] leading-[32px] text-ink"
             >
               Tell me what you need.
             </Text>
             <Text
-              style={{ fontFamily: 'Fraunces_400Italic_opsz72' }}
+              style={{ fontFamily: 'Inter_500Medium' }}
               className="mt-1 text-[20px] leading-6 text-ink-muted"
             >
               I&apos;ll book it for you.
@@ -128,7 +130,7 @@ export default function HomeScreen() {
                 &ldquo;A quiet 6 pm massage tomorrow&rdquo;
               </Text>
               <View className="h-11 w-11 items-center justify-center rounded-full bg-ink">
-                <Feather name="arrow-up-right" size={18} color="#f5ebd8" />
+                <Feather name="arrow-up-right" size={18} color="#eaf2fb" />
               </View>
             </View>
           </View>
@@ -162,7 +164,7 @@ export default function HomeScreen() {
                 }
                 className="flex-row items-center gap-2 rounded-full border border-bg-elevated bg-bg-surface px-4 py-2.5"
               >
-                <Feather name={c.icon} size={13} color="#c8a35a" />
+                <Feather name={c.icon} size={13} color="#4a9eff" />
                 <Text
                   style={{ fontFamily: 'Inter_500Medium' }}
                   className="text-[13px] text-cream"
@@ -181,14 +183,15 @@ export default function HomeScreen() {
 
         <View className="mt-12 px-7">
           <Text
-            style={{ fontFamily: 'Fraunces_400Italic_opsz72' }}
+            style={{ fontFamily: 'Inter_500Medium' }}
             className="text-center text-base text-cream-dim"
           >
             Slowly, beautifully.
           </Text>
         </View>
       </ScrollView>
-    </SafeAreaView>
+      </SafeAreaView>
+    </GradientBackground>
   );
 }
 
@@ -224,13 +227,13 @@ function CollectionRow({
           {collection.eyebrow}
         </Text>
         <Text
-          style={{ fontFamily: 'Fraunces_700Bold' }}
+          style={{ fontFamily: 'Inter_700Bold' }}
           className="mt-2 text-[32px] leading-[36px] text-cream"
         >
           {collection.title}{' '}
           {collection.italic && (
             <Text
-              style={{ fontFamily: 'Fraunces_400Italic_opsz72' }}
+              style={{ fontFamily: 'Inter_500Medium' }}
               className="text-accent"
             >
               {collection.italic}
@@ -276,7 +279,7 @@ function CollectionCard({ hit }: { hit: SearchHit }) {
           {hit.category.replaceAll('_', ' ')}
         </Text>
         <Text
-          style={{ fontFamily: 'Fraunces_700Bold' }}
+          style={{ fontFamily: 'Inter_700Bold' }}
           className="mt-2 text-[22px] leading-[26px] text-cream"
           numberOfLines={2}
         >
@@ -285,7 +288,7 @@ function CollectionCard({ hit }: { hit: SearchHit }) {
         <View className="mt-3 flex-row items-center gap-2">
           {hit.rating_count > 0 && hit.rating_avg !== null && (
             <View className="flex-row items-center gap-1">
-              <Feather name="star" size={12} color="#c8a35a" />
+              <Feather name="star" size={12} color="#4a9eff" />
               <Text
                 style={{ fontFamily: 'Inter_500Medium' }}
                 className="text-xs text-cream"

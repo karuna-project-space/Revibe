@@ -94,3 +94,35 @@ class Booking(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     rescheduled_count: Mapped[int] = mapped_column(
         Integer, nullable=False, default=0, server_default="0"
     )
+
+    # Treatment-package redemption. When set, this booking spent one session
+    # from the customer's purchased course; ``total_amount_cents`` is 0.
+    treatment_package_id: Mapped[UUID | None] = mapped_column(
+        PgUUID(as_uuid=True),
+        ForeignKey("customer_treatment_packages.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+
+    # Wellness-program redemption. Points at the specific per-service credit
+    # pool inside a purchased program; cancelling restores +1 to that row.
+    wellness_program_credit_id: Mapped[UUID | None] = mapped_column(
+        PgUUID(as_uuid=True),
+        ForeignKey(
+            "customer_wellness_program_credits.id", ondelete="SET NULL"
+        ),
+        nullable=True,
+    )
+
+    # Follow-up linkage (dermatology et al.). ``parent_booking_id`` points at
+    # the visit this one follows up on. ``followup_recommended_at`` is the
+    # clinic's suggested date for a follow-up to THIS booking (a prompt for
+    # the customer to book one).
+    parent_booking_id: Mapped[UUID | None] = mapped_column(
+        PgUUID(as_uuid=True),
+        ForeignKey("bookings.id", ondelete="SET NULL"),
+        index=True,
+        nullable=True,
+    )
+    followup_recommended_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )

@@ -20,7 +20,7 @@ const STATUS_TONE: Record<SupportStatus, string> = {
   open: 'bg-amber-500/10 text-amber-400 border-amber-500/30',
   awaiting_customer: 'bg-sky-500/10 text-sky-400 border-sky-500/30',
   resolved: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
-  closed: 'bg-neutral-500/10 text-neutral-300 border-neutral-500/30',
+  closed: 'bg-bg-elevated text-cream-muted border-bg-muted/30',
 };
 
 export default function TicketDetailPage() {
@@ -64,7 +64,7 @@ export default function TicketDetailPage() {
     <Shell
       eyebrow="Help"
       title={
-        <span style={{ fontFamily: 'var(--font-fraunces)' }}>
+        <span style={{ fontFamily: 'var(--font-inter)' }}>
           {ticket.subject}
         </span>
       }
@@ -118,7 +118,7 @@ export default function TicketDetailPage() {
       </div>
 
       {canReply && (
-        <section className="mt-12 rounded-3xl border border-neutral-800 bg-bg-surface p-6">
+        <section className="mt-12 rounded-3xl border border-bg-muted bg-bg-surface p-6">
           <label className="block">
             <span className="text-[11px] uppercase tracking-widest text-cream-dim">
               Reply
@@ -128,7 +128,7 @@ export default function TicketDetailPage() {
               onChange={(e) => setReply(e.target.value)}
               rows={4}
               placeholder="Add an update or follow-up question."
-              className="mt-2 w-full rounded-xl border border-neutral-800 bg-transparent px-4 py-3 text-cream outline-none focus:border-accent"
+              className="mt-2 w-full rounded-xl border border-bg-muted bg-transparent px-4 py-3 text-cream outline-none focus:border-accent"
             />
           </label>
           {error && <p className="mt-2 text-sm text-red-400">{error}</p>}

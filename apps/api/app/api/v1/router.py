@@ -7,13 +7,20 @@ from app.api.v1.endpoints import (
     assistant,
     auth,
     bookings,
+    check_in,
+    classes,
     gift_cards,
     promotions,
     reviews,
     search,
     services,
+    staff,
+    subscription_plans,
+    subscriptions,
     support,
+    treatment,
     users,
+    wellness_program,
     vendor_bookings,
     vendor_hours,
     vendor_location_images,
@@ -38,6 +45,15 @@ api_router.include_router(
 api_router.include_router(reviews.router, tags=["reviews"])
 api_router.include_router(promotions.router, tags=["promotions"])
 api_router.include_router(gift_cards.router, tags=["gift_cards"])
+api_router.include_router(
+    subscription_plans.router, prefix="/vendors", tags=["subscriptions"]
+)
+api_router.include_router(subscriptions.router, tags=["subscriptions"])
+api_router.include_router(staff.router, tags=["staff_amenities"])
+api_router.include_router(classes.router, tags=["classes"])
+api_router.include_router(treatment.router, tags=["treatment"])
+api_router.include_router(wellness_program.router, tags=["wellness_program"])
+api_router.include_router(check_in.router, tags=["check_ins"])
 api_router.include_router(search.router, prefix="/search", tags=["search"])
 api_router.include_router(assistant.router, prefix="/assistant", tags=["assistant"])
 api_router.include_router(admin_vendors.router, prefix="/admin", tags=["admin"])

@@ -22,7 +22,7 @@ const TABS: { value: FeeStatus | 'all'; label: string }[] = [
 const TONE: Record<FeeStatus, string> = {
   pending: 'border-amber-500/40 bg-amber-500/10 text-amber-300',
   applied: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300',
-  waived: 'border-neutral-500/40 bg-neutral-500/10 text-neutral-400',
+  waived: 'border-bg-muted/40 bg-bg-elevated text-cream-muted',
 };
 
 function formatAmount(cents: number, currency: string): string {
@@ -83,7 +83,7 @@ export default function CancellationFeesPage() {
       ) : !data || data.length === 0 ? (
         <p
           className="mt-16 text-center text-base text-cream-dim"
-          style={{ fontFamily: 'var(--font-fraunces)', fontStyle: 'italic' }}
+          style={{ fontFamily: 'var(--font-inter)', fontStyle: 'italic' }}
         >
           No fees in this view.
         </p>
@@ -155,7 +155,7 @@ function FeeRow({
           </div>
           <p
             className="mt-3 text-3xl text-cream"
-            style={{ fontFamily: 'var(--font-fraunces)' }}
+            style={{ fontFamily: 'var(--font-inter)' }}
           >
             {formatAmount(fee.amount_cents, fee.currency)}
           </p>
@@ -176,7 +176,7 @@ function FeeRow({
             </p>
           )}
           {fee.status === 'waived' && (
-            <p className="mt-1 text-xs text-neutral-400">
+            <p className="mt-1 text-xs text-cream-muted">
               Waived: {fee.waived_reason}
             </p>
           )}

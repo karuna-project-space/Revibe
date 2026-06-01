@@ -214,6 +214,80 @@ export function getVendorGiftCardOffering(
   });
 }
 
+export type BillingPeriod = 'monthly' | 'quarterly' | 'yearly';
+
+export interface SubscriptionPlan {
+  id: string;
+  vendor_id: string;
+  name: string;
+  description: string | null;
+  perks: string | null;
+  billing_period: BillingPeriod;
+  price_amount_cents: number;
+  price_currency: string;
+  max_concurrent_visits: number | null;
+  is_active: boolean;
+}
+
+export function listVendorPlans(id: string): Promise<SubscriptionPlan[]> {
+  return get<SubscriptionPlan[]>(`/api/v1/vendors/${id}/plans`, {
+    revalidate: 60,
+  });
+}
+
+export const BILLING_LABEL: Record<BillingPeriod, string> = {
+  monthly: '/ month',
+  quarterly: '/ 3 months',
+  yearly: '/ year',
+};
+
+// ---- Staff + amenities ---------------------------------------------------
+
+export interface StaffCredential {
+  id: string;
+  name: string;
+  issuer: string | null;
+  issued_at: string | null;
+  expires_at: string | null;
+}
+
+export interface StaffMember {
+  id: string;
+  name: string;
+  title: string | null;
+  bio: string | null;
+  photo_url: string | null;
+  years_experience: number | null;
+  languages: string | null;
+  credentials: StaffCredential[];
+}
+
+export interface VendorAmenity {
+  id: string;
+  amenity_key: string;
+  custom_label: string | null;
+}
+
+export interface AmenityDef {
+  key: string;
+  label: string;
+  group: string;
+}
+
+export function listVendorStaff(id: string): Promise<StaffMember[]> {
+  return get<StaffMember[]>(`/api/v1/vendors/${id}/staff`, { revalidate: 60 });
+}
+
+export function listVendorAmenities(id: string): Promise<VendorAmenity[]> {
+  return get<VendorAmenity[]>(`/api/v1/vendors/${id}/amenities`, {
+    revalidate: 60,
+  });
+}
+
+export function getAmenityCatalog(): Promise<AmenityDef[]> {
+  return get<AmenityDef[]>('/api/v1/amenities/catalog', { revalidate: 3600 });
+}
+
 // ---- Formatting helpers (server-safe) -----------------------------------------
 
 export function formatPrice(amount_cents: number, currency = 'USD'): string {

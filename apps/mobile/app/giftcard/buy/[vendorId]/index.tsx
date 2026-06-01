@@ -45,7 +45,7 @@ export default function BuyGiftCardScreen() {
   if (isLoading) {
     return (
       <SafeAreaView className="flex-1 items-center justify-center bg-bg">
-        <ActivityIndicator color="#c8a35a" />
+        <ActivityIndicator color="#4a9eff" />
       </SafeAreaView>
     );
   }
@@ -204,7 +204,7 @@ function PurchaseForm({
                   setSelected(null);
                 }}
                 placeholder="0.00"
-                placeholderTextColor="#737373"
+                placeholderTextColor="#647a93"
                 keyboardType="decimal-pad"
                 className="mt-2 rounded-2xl bg-bg-surface px-4 py-3 text-text"
               />
@@ -218,14 +218,14 @@ function PurchaseForm({
             value={recipientName}
             onChangeText={setRecipientName}
             placeholder="Name"
-            placeholderTextColor="#737373"
+            placeholderTextColor="#647a93"
             className="mt-2 rounded-2xl bg-bg-surface px-4 py-3 text-text"
           />
           <TextInput
             value={recipientEmail}
             onChangeText={setRecipientEmail}
             placeholder="Email (we don't email yet — just for your records)"
-            placeholderTextColor="#737373"
+            placeholderTextColor="#647a93"
             keyboardType="email-address"
             autoCapitalize="none"
             className="mt-2 rounded-2xl bg-bg-surface px-4 py-3 text-text"
@@ -234,7 +234,7 @@ function PurchaseForm({
             value={message}
             onChangeText={setMessage}
             placeholder="A note for them"
-            placeholderTextColor="#737373"
+            placeholderTextColor="#647a93"
             multiline
             className="mt-2 min-h-[80px] rounded-2xl bg-bg-surface px-4 py-3 text-text"
           />
@@ -269,7 +269,7 @@ function PurchaseForm({
             }`}
           >
             {mutation.isPending ? (
-              <ActivityIndicator color="#0a0a0a" />
+              <ActivityIndicator color="#070f1a" />
             ) : (
               <Text className="text-center font-display text-base text-bg">
                 Purchase gift card

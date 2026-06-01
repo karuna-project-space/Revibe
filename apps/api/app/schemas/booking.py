@@ -58,6 +58,14 @@ class BookingCreateIn(BaseModel):
     notes: Annotated[str | None, Field(max_length=2000)] = None
     promo_code: Annotated[str | None, Field(min_length=2, max_length=64)] = None
     gift_card_code: Annotated[str | None, Field(min_length=8, max_length=32)] = None
+    # Redeem a prepaid treatment course instead of paying. When true the
+    # soonest-expiring usable course for this service is spent (total 0).
+    use_treatment_package: bool = False
+    treatment_package_id: UUID | None = None
+    # Redeem a wellness-program credit pool that covers this service.
+    use_wellness_program: bool = False
+    # Link this booking as a follow-up to a prior visit.
+    parent_booking_id: UUID | None = None
 
 
 class BookingOut(BaseModel):
@@ -85,6 +93,10 @@ class BookingOut(BaseModel):
     cancellation_reason: str | None = None
     rescheduled_at: datetime | None = None
     rescheduled_count: int = 0
+    treatment_package_id: UUID | None = None
+    wellness_program_credit_id: UUID | None = None
+    parent_booking_id: UUID | None = None
+    followup_recommended_at: datetime | None = None
     created_at: datetime
 
 
@@ -147,4 +159,7 @@ class VendorBookingOut(BaseModel):
     cancellation_reason: str | None = None
     rescheduled_at: datetime | None = None
     rescheduled_count: int = 0
+    treatment_package_id: UUID | None = None
+    parent_booking_id: UUID | None = None
+    followup_recommended_at: datetime | None = None
     created_at: datetime

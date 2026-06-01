@@ -106,7 +106,7 @@ export function DashboardFilters({
   const [customOpen, setCustomOpen] = useState(filters.preset === 'custom');
 
   return (
-    <div className="mb-8 rounded-3xl border border-neutral-800 bg-bg-surface p-4">
+    <div className="mb-8 rounded-3xl border border-bg-muted bg-bg-surface p-4">
       <div className="flex flex-wrap items-center gap-3">
         <span className="text-[10px] uppercase tracking-widest text-cream-dim">
           When
@@ -132,7 +132,7 @@ export function DashboardFilters({
               className={`rounded-full px-3 py-1.5 text-xs transition ${
                 filters.preset === p.value
                   ? 'bg-cream text-ink'
-                  : 'border border-neutral-800 text-cream-muted hover:text-cream'
+                  : 'border border-bg-muted text-cream-muted hover:text-cream'
               }`}
             >
               {p.label}
@@ -153,7 +153,7 @@ export function DashboardFilters({
                   location_id: e.target.value || null,
                 })
               }
-              className="rounded-full border border-neutral-800 bg-transparent px-3 py-1.5 text-xs text-cream outline-none focus:border-accent"
+              className="rounded-full border border-bg-muted bg-transparent px-3 py-1.5 text-xs text-cream outline-none focus:border-accent"
             >
               <option value="" className="bg-bg">
                 All shops
@@ -214,7 +214,7 @@ function DateField({
         type="date"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="rounded-xl border border-neutral-800 bg-transparent px-3 py-2 text-sm text-cream outline-none focus:border-accent"
+        className="rounded-xl border border-bg-muted bg-transparent px-3 py-2 text-sm text-cream outline-none focus:border-accent"
       />
     </label>
   );

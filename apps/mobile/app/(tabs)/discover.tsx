@@ -16,6 +16,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { formatPrice } from '@/api/booking';
+import { GradientBackground } from '@/components/GradientBackground';
 import {
   type SearchHit,
   type SortBy,
@@ -98,7 +99,8 @@ export default function DiscoverScreen() {
     (filters.sortBy !== 'relevance' ? 1 : 0);
 
   return (
-    <SafeAreaView className="flex-1 bg-bg" edges={['top']}>
+    <GradientBackground variant="app">
+      <SafeAreaView className="flex-1" edges={['top']}>
       <View className="px-7 pt-2">
         <Text
           style={{ fontFamily: 'Inter_500Medium' }}
@@ -107,12 +109,12 @@ export default function DiscoverScreen() {
           {region.flag} {region.name} · {region.currency}
         </Text>
         <Text
-          style={{ fontFamily: 'Fraunces_700Bold' }}
+          style={{ fontFamily: 'Inter_700Bold' }}
           className="mt-3 text-[40px] leading-[44px] text-cream"
         >
           Discover{' '}
           <Text
-            style={{ fontFamily: 'Fraunces_400Italic_opsz72' }}
+            style={{ fontFamily: 'Inter_500Medium' }}
             className="text-accent"
           >
             places
@@ -121,12 +123,12 @@ export default function DiscoverScreen() {
 
         <View className="mt-7 flex-row items-center gap-2">
           <View className="flex-1 flex-row items-center gap-2 rounded-full bg-bg-surface px-5 py-3.5">
-            <Feather name="search" size={16} color="#8a7a68" />
+            <Feather name="search" size={16} color="#647a93" />
             <TextInput
               value={q}
               onChangeText={setQ}
               placeholder="Search by name or treatment"
-              placeholderTextColor="#5a4636"
+              placeholderTextColor="#647a93"
               style={{ fontFamily: 'Inter_400Regular' }}
               className="flex-1 text-[14px] text-cream"
               returnKeyType="search"
@@ -146,7 +148,7 @@ export default function DiscoverScreen() {
               <Feather
                 name="sliders"
                 size={14}
-                color={activeFilterCount > 0 ? '#1a100a' : '#c4b29c'}
+                color={activeFilterCount > 0 ? '#0b1626' : '#9fb4cb'}
               />
               <Text
                 style={{ fontFamily: 'Inter_500Medium' }}
@@ -183,7 +185,7 @@ export default function DiscoverScreen() {
 
       {isLoading ? (
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator color="#c8a35a" />
+          <ActivityIndicator color="#4a9eff" />
         </View>
       ) : isError ? (
         <View className="flex-1 items-center justify-center px-10">
@@ -218,7 +220,7 @@ export default function DiscoverScreen() {
           renderItem={({ item }) => <VendorCard hit={item} />}
           ListEmptyComponent={
             <Text
-              style={{ fontFamily: 'Fraunces_400Italic_opsz72' }}
+              style={{ fontFamily: 'Inter_500Medium' }}
               className="mt-16 text-center text-base text-cream-dim"
             >
               Nothing here yet. Try widening your filters.
@@ -241,7 +243,8 @@ export default function DiscoverScreen() {
         }}
         locationAvailable={!!location.coords}
       />
-    </SafeAreaView>
+      </SafeAreaView>
+    </GradientBackground>
   );
 }
 
@@ -303,7 +306,7 @@ function VendorCard({ hit }: { hit: SearchHit }) {
             {hit.category.replaceAll('_', ' ')}
           </Text>
           <Text
-            style={{ fontFamily: 'Fraunces_700Bold' }}
+            style={{ fontFamily: 'Inter_700Bold' }}
             className="mt-2 text-[24px] leading-[28px] text-cream"
           >
             {hit.name}
@@ -312,7 +315,7 @@ function VendorCard({ hit }: { hit: SearchHit }) {
           <View className="mt-3 flex-row items-center gap-3">
             {hit.rating_count > 0 && hit.rating_avg !== null ? (
               <View className="flex-row items-center gap-1">
-                <Feather name="star" size={13} color="#c8a35a" />
+                <Feather name="star" size={13} color="#4a9eff" />
                 <Text
                   style={{ fontFamily: 'Inter_500Medium' }}
                   className="text-sm text-cream"
@@ -328,7 +331,7 @@ function VendorCard({ hit }: { hit: SearchHit }) {
               </View>
             ) : (
               <Text
-                style={{ fontFamily: 'Fraunces_400Italic_opsz72' }}
+                style={{ fontFamily: 'Inter_500Medium' }}
                 className="text-xs text-cream-dim"
               >
                 New on Revibe
@@ -386,7 +389,7 @@ function FilterSheet({
       <View className="absolute inset-x-0 bottom-0 rounded-t-4xl bg-bg-surface p-7 pb-12">
         <View className="mb-1 h-1 w-12 self-center rounded-full bg-bg-elevated" />
         <Text
-          style={{ fontFamily: 'Fraunces_700Bold' }}
+          style={{ fontFamily: 'Inter_700Bold' }}
           className="mt-6 text-[28px] text-cream"
         >
           Filters

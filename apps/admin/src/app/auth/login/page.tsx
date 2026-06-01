@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
+import { HeroGlow } from '@/components/HeroGlow';
 import { ApiError } from '@/lib/api';
 import { requestOtp } from '@/lib/auth';
 
@@ -40,13 +41,32 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-6">
-      <form onSubmit={onSubmit} className="w-full max-w-md">
-        <span className="eyebrow">Revibe Admin</span>
-        <h1 className="mt-4 h2-display text-[40px] leading-[44px]">
+    <main className="flex min-h-screen flex-col items-center justify-center px-6 py-16">
+      <HeroGlow size={180}>
+        {/* A shield-check motif for the admin console. */}
+        <svg
+          width="56"
+          height="56"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M12 2 4 5v7c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V5l-8-3Z" />
+          <path d="m9 12 2 2 4-4" />
+        </svg>
+      </HeroGlow>
+
+      <form onSubmit={onSubmit} className="mt-12 w-full max-w-md">
+        <div className="flex justify-center">
+          <span className="status-pill">Revibe Admin</span>
+        </div>
+        <h1 className="mt-6 h2-display text-center text-[40px] leading-[44px]">
           Restricted <span className="italic-accent">access</span>
         </h1>
-        <p className="mt-3 text-base leading-6 text-cream-muted">
+        <p className="mt-3 text-center text-base leading-6 text-cream-muted">
           Sign in with your admin phone number.
         </p>
 
@@ -60,18 +80,22 @@ export default function LoginPage() {
             placeholder="+14155552671"
             type="tel"
             autoComplete="tel"
-            style={{ fontFamily: 'var(--font-fraunces)' }}
-            className="mt-2 w-full border-b border-bg-elevated bg-transparent py-3 text-3xl text-cream outline-none focus:border-accent"
+            style={{ fontFamily: 'var(--font-inter)' }}
+            className="mt-2 w-full border-b border-bg-muted bg-transparent py-3 text-3xl text-cream outline-none focus:border-accent"
           />
         </label>
-        {error && <p className="mt-3 text-sm text-terracotta-soft">{error}</p>}
+        {error && (
+          <p className="mt-3 text-center text-sm text-terracotta-soft">
+            {error}
+          </p>
+        )}
 
         <button
           type="submit"
           disabled={!valid || loading}
-          className="mt-10 w-full rounded-full bg-cream py-4 font-medium text-ink transition disabled:opacity-50"
+          className="btn-gradient mt-10 w-full"
         >
-          {loading ? 'Sending…' : 'Send code'}
+          {loading ? 'Sending…' : 'Send code →'}
         </button>
       </form>
     </main>

@@ -219,6 +219,39 @@ async def submit_for_review(db: AsyncSession, vendor: Vendor) -> Vendor:
     if missing:
         raise MissingRequirements(f"Missing required documents: {sorted(missing)}")
 
+    # Category-driven flow gate: subscription-first vendors need at least one
+    # active plan; booking-first vendors need at least one active service.
+    # Both have lighter requirements on the "other" half (it's allowed but
+    # not required), see schemas/vendor.py::CATEGORY_FLOW.
+    from app.db.models.service import Service
+    from app.db.models.subscription import SubscriptionPlan
+    from app.schemas.vendor import flow_for_category
+
+    if flow_for_category(vendor.category) == "subscription":
+        has_plan = await db.scalar(
+            select(SubscriptionPlan.id).where(
+                SubscriptionPlan.vendor_id == vendor.id,
+                SubscriptionPlan.is_active.is_(True),
+                SubscriptionPlan.deleted_at.is_(None),
+            )
+        )
+        if not has_plan:
+            raise MissingRequirements(
+                f"{vendor.category} vendors must publish at least one active subscription plan"
+            )
+    else:
+        has_service = await db.scalar(
+            select(Service.id).where(
+                Service.vendor_id == vendor.id,
+                Service.is_active.is_(True),
+                Service.deleted_at.is_(None),
+            )
+        )
+        if not has_service:
+            raise MissingRequirements(
+                "At least one active service is required before submitting"
+            )
+
     vendor.status = "pending_review"
     vendor.submitted_at = datetime.now(UTC)
     vendor.rejection_reason = None

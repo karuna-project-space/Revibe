@@ -41,6 +41,14 @@ class NotAuthorized(BookingError):
     pass
 
 
+class NoTreatmentSessions(BookingError):
+    """Asked to pay with a treatment course but none usable for this service."""
+
+
+class NoWellnessProgramSessions(BookingError):
+    """Asked to pay with a wellness program but none usable for this service."""
+
+
 def _utc_window_for_date(d: date) -> tuple[datetime, datetime]:
     start = datetime.combine(d, BUSINESS_OPEN, tzinfo=UTC)
     end = datetime.combine(d, BUSINESS_CLOSE, tzinfo=UTC)
@@ -102,6 +110,10 @@ async def create_booking(
     notes: str | None = None,
     promo_code: str | None = None,
     gift_card_code: str | None = None,
+    use_treatment_package: bool = False,
+    treatment_package_id: UUID | None = None,
+    use_wellness_program: bool = False,
+    parent_booking_id: UUID | None = None,
 ) -> Booking:
     vendor = await db.scalar(
         select(Vendor).where(
@@ -154,6 +166,96 @@ async def create_booking(
             VendorLocation.deleted_at.is_(None),
         )
     )
+
+    # Validate a follow-up link, if supplied (must be a booking of the same
+    # customer at the same vendor).
+    if parent_booking_id is not None:
+        parent_ok = await db.scalar(
+            select(Booking.id).where(
+                Booking.id == parent_booking_id,
+                Booking.customer_id == customer_id,
+                Booking.vendor_id == vendor_id,
+                Booking.deleted_at.is_(None),
+            )
+        )
+        if parent_ok is None:
+            parent_booking_id = None  # ignore a bad link rather than fail
+
+    # ---- Treatment-package (prepaid course) path -------------------------
+    # When the customer redeems a course, the session is prepaid: total is 0
+    # and we skip promo / gift-card / late-fee resolution entirely.
+    from app.services import treatment as treatment_svc
+
+    if use_treatment_package or treatment_package_id is not None:
+        wallet = await treatment_svc.find_usable_wallet(
+            db,
+            customer_id=customer_id,
+            vendor_id=vendor_id,
+            service_id=service_id,
+            preferred_id=treatment_package_id,
+        )
+        if wallet is None:
+            raise NoTreatmentSessions(
+                "No active treatment course for this service"
+            )
+        booking = Booking(
+            customer_id=customer_id,
+            vendor_id=vendor_id,
+            service_id=service_id,
+            location_id=primary_location,
+            starts_at=starts_at,
+            ends_at=ends_at,
+            status="confirmed",
+            subtotal_amount_cents=service.price_amount_cents,
+            discount_amount_cents=0,
+            total_amount_cents=0,
+            currency=service.price_currency,
+            notes=notes,
+            treatment_package_id=wallet.id,
+            parent_booking_id=parent_booking_id,
+        )
+        db.add(booking)
+        await db.flush()
+        await treatment_svc.redeem_session(db, wallet=wallet)
+        return booking
+
+    # ---- Wellness-program (multi-service bundle) path --------------------
+    # Same prepaid mechanics, but the credit pool is one per service inside
+    # a purchased program. We pick the soonest-expiring active pool for the
+    # requested service.
+    from app.services import wellness_program as wp_svc
+
+    if use_wellness_program:
+        credit = await wp_svc.find_usable_credit(
+            db,
+            customer_id=customer_id,
+            vendor_id=vendor_id,
+            service_id=service_id,
+        )
+        if credit is None:
+            raise NoWellnessProgramSessions(
+                "No active wellness program covers this service"
+            )
+        booking = Booking(
+            customer_id=customer_id,
+            vendor_id=vendor_id,
+            service_id=service_id,
+            location_id=primary_location,
+            starts_at=starts_at,
+            ends_at=ends_at,
+            status="confirmed",
+            subtotal_amount_cents=service.price_amount_cents,
+            discount_amount_cents=0,
+            total_amount_cents=0,
+            currency=service.price_currency,
+            notes=notes,
+            wellness_program_credit_id=credit.id,
+            parent_booking_id=parent_booking_id,
+        )
+        db.add(booking)
+        await db.flush()
+        await wp_svc.redeem_credit(db, credit=credit)
+        return booking
 
     # Resolve a promotion (explicit code wins; otherwise best codeless auto-promo)
     from app.services import promotion as promo_svc  # local to avoid cycle
@@ -208,6 +310,7 @@ async def create_booking(
         gift_card_id=gc_resolved.gift_card.id if gc_resolved else None,
         gift_card_redeemed_cents=gift_card_redeemed,
         late_fee_amount_cents=late_fee_total,
+        parent_booking_id=parent_booking_id,
     )
     db.add(booking)
     await db.flush()
@@ -233,6 +336,70 @@ async def create_booking(
             amount_discounted_cents=discount,
         )
 
+    return booking
+
+
+async def recommend_followup(
+    db: AsyncSession, *, booking: Booking, when: datetime | None
+) -> Booking:
+    """Clinic suggests a follow-up date for this visit (a customer prompt)."""
+    if when is not None and when.tzinfo is None:
+        when = when.replace(tzinfo=UTC)
+    booking.followup_recommended_at = when
+    await db.flush()
+    return booking
+
+
+async def schedule_followup_by_vendor(
+    db: AsyncSession, *, parent: Booking, starts_at: datetime, notes: str | None = None
+) -> Booking:
+    """Clinic books a complimentary follow-up for the same customer + service,
+    linked to ``parent``. Total is 0 (a courtesy follow-up)."""
+    service = await db.scalar(
+        select(Service).where(Service.id == parent.service_id)
+    )
+    if service is None:
+        raise ServiceNotFound("Service not found")
+
+    if starts_at.tzinfo is None:
+        starts_at = starts_at.replace(tzinfo=UTC)
+    ends_at = starts_at + timedelta(minutes=service.duration_minutes)
+
+    open_at, close_at = _utc_window_for_date(starts_at.date())
+    if starts_at < open_at or ends_at > close_at:
+        raise SlotUnavailable("Slot outside business hours")
+    if starts_at < datetime.now(UTC):
+        raise SlotUnavailable("Slot is in the past")
+
+    conflict = await db.scalar(
+        select(Booking.id).where(
+            Booking.vendor_id == parent.vendor_id,
+            Booking.status.in_(BLOCKING_STATUSES),
+            Booking.deleted_at.is_(None),
+            Booking.starts_at < ends_at,
+            Booking.ends_at > starts_at,
+        )
+    )
+    if conflict is not None:
+        raise SlotUnavailable("That slot was just taken")
+
+    booking = Booking(
+        customer_id=parent.customer_id,
+        vendor_id=parent.vendor_id,
+        service_id=parent.service_id,
+        location_id=parent.location_id,
+        starts_at=starts_at,
+        ends_at=ends_at,
+        status="confirmed",
+        subtotal_amount_cents=service.price_amount_cents,
+        discount_amount_cents=0,
+        total_amount_cents=0,
+        currency=service.price_currency,
+        notes=notes,
+        parent_booking_id=parent.id,
+    )
+    db.add(booking)
+    await db.flush()
     return booking
 
 

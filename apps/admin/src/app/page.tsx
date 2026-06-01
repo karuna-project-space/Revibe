@@ -41,7 +41,7 @@ export default function AdminHome() {
 
   return (
     <main className="mx-auto max-w-6xl px-8 py-16">
-      <p className="text-neutral-400">Loading…</p>
+      <p className="text-cream-muted">Loading…</p>
     </main>
   );
 }

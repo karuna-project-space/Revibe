@@ -83,7 +83,7 @@ export default function VendorsListPage() {
               <tr>
                 <td colSpan={5} className="px-5 py-10 text-center">
                   <span
-                    style={{ fontFamily: 'var(--font-fraunces)', fontStyle: 'italic' }}
+                    style={{ fontFamily: 'var(--font-inter)', fontStyle: 'italic' }}
                     className="text-cream-dim"
                   >
                     No vendors in this view.
@@ -98,7 +98,7 @@ export default function VendorsListPage() {
               >
                 <td className="px-5 py-4">
                   <div
-                    style={{ fontFamily: 'var(--font-fraunces)' }}
+                    style={{ fontFamily: 'var(--font-inter)' }}
                     className="text-base font-medium text-cream"
                   >
                     {v.name}

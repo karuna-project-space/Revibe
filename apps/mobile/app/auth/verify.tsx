@@ -13,6 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { requestOtp, verifyOtp } from '@/api/auth';
 import { ApiError } from '@/api/client';
+import { GradientBackground } from '@/components/GradientBackground';
 import { useAuthStore } from '@/store/auth';
 
 export default function VerifyScreen() {
@@ -74,7 +75,8 @@ export default function VerifyScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-bg">
+    <GradientBackground variant="hero">
+      <SafeAreaView className="flex-1">
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         className="flex-1 px-8 pt-20"
@@ -86,12 +88,12 @@ export default function VerifyScreen() {
           Step 2 of 2
         </Text>
         <Text
-          style={{ fontFamily: 'Fraunces_700Bold' }}
+          style={{ fontFamily: 'Inter_700Bold' }}
           className="mt-6 text-5xl leading-tight text-cream"
         >
           Enter the{' '}
           <Text
-            style={{ fontFamily: 'Fraunces_400Italic_opsz72' }}
+            style={{ fontFamily: 'Inter_500Medium' }}
             className="text-accent"
           >
             code
@@ -114,13 +116,13 @@ export default function VerifyScreen() {
               if (digits.length === 6) void onSubmit(digits);
             }}
             placeholder="000000"
-            placeholderTextColor="#5a4636"
+            placeholderTextColor="#647a93"
             keyboardType="number-pad"
             inputMode="numeric"
             maxLength={6}
             autoComplete="sms-otp"
             textContentType="oneTimeCode"
-            style={{ fontFamily: 'Fraunces_700Bold' }}
+            style={{ fontFamily: 'Inter_700Bold' }}
             className="border-b border-bg-elevated py-3 text-center text-5xl tracking-[18px] text-cream"
           />
           {error && (
@@ -131,7 +133,7 @@ export default function VerifyScreen() {
               {error}
             </Text>
           )}
-          {loading && <ActivityIndicator className="mt-5" color="#c8a35a" />}
+          {loading && <ActivityIndicator className="mt-5" color="#4a9eff" />}
         </View>
 
         <Pressable onPress={onResend} disabled={resendIn > 0} className="mt-14">
@@ -152,6 +154,7 @@ export default function VerifyScreen() {
           </Text>
         </Pressable>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+      </SafeAreaView>
+    </GradientBackground>
   );
 }

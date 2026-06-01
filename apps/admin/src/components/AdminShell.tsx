@@ -28,7 +28,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <div className="mx-auto flex max-w-6xl items-center justify-between px-8 py-5">
           <Link
             href="/vendors"
-            style={{ fontFamily: 'var(--font-fraunces)' }}
+            style={{ fontFamily: 'var(--font-inter)' }}
             className="text-xl font-bold tracking-tight text-cream"
           >
             Revibe <span className="italic-accent">Admin</span>

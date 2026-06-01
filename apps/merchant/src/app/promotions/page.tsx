@@ -60,9 +60,9 @@ export default function PromotionsPage() {
       )}
 
       <div className="mt-8 space-y-3">
-        {isLoading && <p className="text-neutral-400">Loading…</p>}
+        {isLoading && <p className="text-cream-muted">Loading…</p>}
         {!isLoading && promos && promos.length === 0 && (
-          <p className="text-neutral-400">
+          <p className="text-cream-muted">
             No promotions yet. Create one to promote your services.
           </p>
         )}
@@ -119,7 +119,7 @@ function CreateForm({
     new Date(startsAt) < new Date(endsAt);
 
   return (
-    <section className="mt-6 rounded-3xl border border-neutral-800 bg-bg-surface p-8">
+    <section className="mt-6 rounded-3xl border border-bg-muted bg-bg-surface p-8">
       <h3 className="text-base font-semibold tracking-tight">New promotion</h3>
 
       <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -217,7 +217,7 @@ function CreateForm({
       <button
         onClick={() => mutation.mutate()}
         disabled={!valid || mutation.isPending}
-        className="mt-6 w-full rounded-2xl bg-accent py-3 font-medium text-bg disabled:opacity-50"
+        className="btn-gradient mt-6 w-full"
       >
         {mutation.isPending ? 'Publishing…' : 'Publish'}
       </button>
@@ -260,40 +260,40 @@ function PromoCard({
       : `${formatPrice(promo.discount_value, promo.currency)} off`;
 
   return (
-    <div className="rounded-2xl border border-neutral-800 bg-bg-surface p-5">
+    <div className="rounded-2xl border border-bg-muted bg-bg-surface p-5">
       <div className="flex items-start justify-between gap-4">
         <div className="flex-1">
           <div className="flex items-center gap-2">
             <h3 className="text-base font-medium">{promo.title}</h3>
             <StatusPill status={status} />
             {promo.code && (
-              <span className="rounded-full bg-neutral-800 px-2 py-0.5 font-mono text-xs text-accent">
+              <span className="rounded-full bg-bg-elevated px-2 py-0.5 font-mono text-xs text-accent">
                 {promo.code}
               </span>
             )}
           </div>
-          <p className="mt-1 text-sm text-neutral-400">
+          <p className="mt-1 text-sm text-cream-muted">
             {discount}
             {promo.code ? ' · code required' : ' · auto-applied'}
             {' · ends '}
             {new Date(promo.ends_at).toLocaleString()}
           </p>
           {promo.description && (
-            <p className="mt-2 text-sm text-neutral-400">{promo.description}</p>
+            <p className="mt-2 text-sm text-cream-muted">{promo.description}</p>
           )}
         </div>
         {!isPast && (
           <button
             onClick={() => toggle.mutate()}
             disabled={toggle.isPending}
-            className="rounded-xl border border-neutral-700 px-3 py-1.5 text-xs text-neutral-300 hover:bg-neutral-900"
+            className="rounded-xl border border-bg-muted px-3 py-1.5 text-xs text-cream-muted hover:bg-bg-elevated"
           >
             {promo.status === 'active' ? 'Pause' : 'Resume'}
           </button>
         )}
       </div>
       {stats && (
-        <div className="mt-4 flex gap-6 text-xs text-neutral-400">
+        <div className="mt-4 flex gap-6 text-xs text-cream-muted">
           <span>
             <span className="text-text">{stats.redemptions}</span> redemption
             {stats.redemptions === 1 ? '' : 's'}
@@ -314,7 +314,7 @@ function StatusPill({ status }: { status: string }) {
   const styles: Record<string, string> = {
     active: 'border-emerald-700 bg-emerald-900/30 text-emerald-300',
     paused: 'border-amber-700 bg-amber-900/30 text-amber-300',
-    expired: 'border-neutral-700 bg-neutral-900 text-neutral-400',
+    expired: 'border-bg-muted bg-bg-elevated text-cream-muted',
   };
   return (
     <span
@@ -328,7 +328,7 @@ function StatusPill({ status }: { status: string }) {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="text-xs uppercase tracking-widest text-neutral-400">{label}</span>
+      <span className="text-xs uppercase tracking-widest text-cream-muted">{label}</span>
       <div className="mt-1">{children}</div>
     </label>
   );

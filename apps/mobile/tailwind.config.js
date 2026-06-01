@@ -5,34 +5,37 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        // Warm dark surfaces — coffee, not black.
+        // Cool deep-navy surfaces — a fitness/wellness dark blue, not black.
         bg: {
-          DEFAULT: '#1a100a',
-          surface: '#251812',
-          elevated: '#33241b',
-          muted: '#3f2d22',
+          DEFAULT: '#0b1626',
+          surface: '#13243b',
+          elevated: '#1c3350',
+          muted: '#24405f',
         },
-        // Cream family — used for text on dark + for inverted "cream card" surfaces.
+        // Light family — text on dark + inverted bright ("cream") card surfaces.
+        // Names kept for continuity; values are now cool blue-whites.
         cream: {
-          DEFAULT: '#f5ebd8',
-          soft: '#ece3cf',
-          muted: '#c4b29c',
-          dim: '#8a7a68',
+          DEFAULT: '#eaf2fb',
+          soft: '#d8e6f3',
+          muted: '#9fb4cb',
+          dim: '#647a93',
         },
-        // Ink: dark text used on cream surfaces.
-        ink: { DEFAULT: '#1a100a', muted: '#4a3724' },
-        // Gold accent — kept for continuity, slightly warmed soft variant.
-        accent: { DEFAULT: '#c8a35a', soft: '#e7d6a3', deep: '#8a6b3a' },
-        // Occasional CTAs and wellness moments.
-        terracotta: { DEFAULT: '#b56439', soft: '#d2865e' },
-        sage: { DEFAULT: '#7a8a76', soft: '#a7b29f' },
+        // Ink: dark navy text used on bright surfaces.
+        ink: { DEFAULT: '#0b1626', muted: '#3a5170' },
+        // Sky-blue accent — the primary brand colour.
+        accent: { DEFAULT: '#4a9eff', soft: '#9fccff', deep: '#2b6fc4' },
+        // Warm orange counterpoint (macros, CTAs). Name kept for back-compat.
+        terracotta: { DEFAULT: '#f97316', soft: '#fb923c' },
+        // Mint/teal wellness accent. Name kept for back-compat.
+        sage: { DEFAULT: '#5eb89a', soft: '#86d0b6' },
         // Back-compat aliases for screens still using `text-text` / `text-text-muted`
-        text: { DEFAULT: '#f5ebd8', muted: '#c4b29c' },
+        text: { DEFAULT: '#eaf2fb', muted: '#9fb4cb' },
       },
       fontFamily: {
-        display: ['Fraunces_700Bold', 'serif'],
-        'display-italic': ['Fraunces_400Italic_opsz72', 'serif'],
-        'display-light': ['Fraunces_300Light', 'serif'],
+        // All-sans (Inter). Display tokens map to heavier weights.
+        display: ['Inter_700Bold', 'System'],
+        'display-italic': ['Inter_500Medium', 'System'],
+        'display-light': ['Inter_300Light', 'System'],
         sans: ['Inter_400Regular', 'System'],
         'sans-medium': ['Inter_500Medium', 'System'],
         'sans-semibold': ['Inter_600SemiBold', 'System'],

@@ -65,7 +65,7 @@ export default function SettingsPage() {
         <section className="mt-12 max-w-2xl rounded-3xl border border-bg-elevated bg-bg-surface p-8">
           <h2
             className="text-xl text-cream"
-            style={{ fontFamily: 'var(--font-fraunces)' }}
+            style={{ fontFamily: 'var(--font-inter)' }}
           >
             Cancellation <span className="italic-accent">policy</span>
           </h2>

@@ -5,9 +5,12 @@ import { QueryProvider } from '@/components/QueryProvider';
 
 import '../styles/globals.css';
 
+// Fraunces for the elegant italic display headlines (hero "Italic Accent"
+// pattern). Inter for body / UI text — matches the customer mobile app's
+// sans family.
 const fraunces = Fraunces({
   subsets: ['latin'],
-  weight: ['300', '400', '600', '700'],
+  weight: ['400', '600', '700'],
   style: ['normal', 'italic'],
   variable: '--font-fraunces',
   display: 'swap',
@@ -15,7 +18,7 @@ const fraunces = Fraunces({
 
 const inter = Inter({
   subsets: ['latin'],
-  weight: ['400', '500', '600'],
+  weight: ['300', '400', '500', '600', '700'],
   variable: '--font-inter',
   display: 'swap',
 });

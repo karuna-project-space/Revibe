@@ -28,6 +28,9 @@ export interface VendorBooking {
   cancellation_reason?: string | null;
   rescheduled_at?: string | null;
   rescheduled_count?: number;
+  treatment_package_id?: string | null;
+  parent_booking_id?: string | null;
+  followup_recommended_at?: string | null;
   created_at: string;
 }
 
@@ -50,6 +53,27 @@ export function cancelBooking(
     method: 'POST',
     body: reason ? { reason } : {},
   });
+}
+
+export function recommendFollowUp(
+  id: string,
+  recommendedAt: string | null,
+): Promise<VendorBooking> {
+  return api<VendorBooking>(
+    `/api/v1/vendor-bookings/${id}/recommend-followup`,
+    { method: 'POST', body: { recommended_at: recommendedAt } },
+  );
+}
+
+export function scheduleFollowUp(
+  id: string,
+  startsAt: string,
+  notes?: string,
+): Promise<VendorBooking> {
+  return api<VendorBooking>(
+    `/api/v1/vendor-bookings/${id}/schedule-followup`,
+    { method: 'POST', body: { starts_at: startsAt, notes: notes || undefined } },
+  );
 }
 
 export interface VendorBookingStats {

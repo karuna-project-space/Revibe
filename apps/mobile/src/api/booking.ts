@@ -43,6 +43,9 @@ export interface Booking {
   cancellation_reason?: string | null;
   rescheduled_at?: string | null;
   rescheduled_count?: number;
+  treatment_package_id?: string | null;
+  parent_booking_id?: string | null;
+  followup_recommended_at?: string | null;
   created_at: string;
 }
 
@@ -91,6 +94,12 @@ export function createBooking(payload: {
   service_id: string;
   starts_at: string;
   notes?: string;
+  promo_code?: string;
+  gift_card_code?: string;
+  use_treatment_package?: boolean;
+  treatment_package_id?: string;
+  use_wellness_program?: boolean;
+  parent_booking_id?: string;
 }): Promise<Booking> {
   return api<Booking>('/api/v1/bookings/', { method: 'POST', body: JSON.stringify(payload) });
 }

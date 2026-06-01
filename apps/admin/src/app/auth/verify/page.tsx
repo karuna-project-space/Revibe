@@ -56,9 +56,9 @@ export default function VerifyPage() {
 
   return (
     <main className="flex min-h-screen items-center justify-center px-6">
-      <div className="w-full max-w-md rounded-3xl border border-neutral-800 bg-bg-surface p-10">
+      <div className="w-full max-w-md rounded-3xl border border-bg-muted bg-bg-surface p-10">
         <h1 className="text-3xl font-semibold tracking-tight">Enter the code</h1>
-        <p className="mt-2 text-neutral-400">Sent to {phone}</p>
+        <p className="mt-2 text-cream-muted">Sent to {phone}</p>
 
         <input
           ref={inputRef}
@@ -72,11 +72,11 @@ export default function VerifyPage() {
           autoComplete="one-time-code"
           maxLength={6}
           placeholder="000000"
-          className="mt-10 w-full border-b border-neutral-800 bg-transparent py-3 text-center text-4xl tracking-[12px] outline-none focus:border-accent"
+          className="mt-10 w-full border-b border-bg-muted bg-transparent py-3 text-center text-4xl tracking-[12px] outline-none focus:border-accent"
         />
 
         {error && <p className="mt-3 text-center text-sm text-red-400">{error}</p>}
-        {loading && <p className="mt-4 text-center text-sm text-neutral-400">Verifying…</p>}
+        {loading && <p className="mt-4 text-center text-sm text-cream-muted">Verifying…</p>}
 
         <button
           onClick={async () => {
@@ -92,7 +92,7 @@ export default function VerifyPage() {
             }
           }}
           disabled={resendIn > 0}
-          className="mt-8 w-full text-sm text-neutral-400 disabled:opacity-60"
+          className="mt-8 w-full text-sm text-cream-muted disabled:opacity-60"
         >
           {resendIn > 0 ? `Resend in ${resendIn}s` : 'Resend code — the previous one becomes invalid'}
         </button>

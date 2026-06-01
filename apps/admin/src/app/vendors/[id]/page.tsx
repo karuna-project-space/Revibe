@@ -41,7 +41,7 @@ export default function VendorDetailPage() {
   if (isLoading || !vendor) {
     return (
       <AdminShell>
-        <p className="text-neutral-400">Loading…</p>
+        <p className="text-cream-muted">Loading…</p>
       </AdminShell>
     );
   }
@@ -53,7 +53,7 @@ export default function VendorDetailPage() {
     <AdminShell>
       <button
         onClick={() => router.back()}
-        className="text-sm text-neutral-400 hover:text-text"
+        className="text-sm text-cream-muted hover:text-text"
       >
         ← Back
       </button>
@@ -61,7 +61,7 @@ export default function VendorDetailPage() {
       <div className="mt-4 flex items-start justify-between gap-6">
         <div>
           <h1 className="text-3xl font-semibold tracking-tight">{vendor.name}</h1>
-          <p className="mt-1 text-neutral-400">
+          <p className="mt-1 text-cream-muted">
             {vendor.category} · {vendor.slug}
           </p>
         </div>
@@ -71,7 +71,7 @@ export default function VendorDetailPage() {
       </div>
 
       {vendor.description && (
-        <p className="mt-6 max-w-2xl text-neutral-300">{vendor.description}</p>
+        <p className="mt-6 max-w-2xl text-cream-muted">{vendor.description}</p>
       )}
 
       <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -80,21 +80,21 @@ export default function VendorDetailPage() {
             <>
               <p>{primary.address_line1}</p>
               {primary.address_line2 && <p>{primary.address_line2}</p>}
-              <p className="text-neutral-400">
+              <p className="text-cream-muted">
                 {primary.city}, {primary.state ?? ''} {primary.country}
               </p>
-              <p className="mt-2 text-xs text-neutral-500">
+              <p className="mt-2 text-xs text-cream-muted">
                 {primary.lat}, {primary.lng}
               </p>
             </>
           ) : (
-            <p className="text-neutral-400">No location.</p>
+            <p className="text-cream-muted">No location.</p>
           )}
         </Card>
 
         <Card title="Contact">
           <p>{vendor.contact_email ?? '—'}</p>
-          <p className="text-neutral-400">{vendor.contact_phone ?? '—'}</p>
+          <p className="text-cream-muted">{vendor.contact_phone ?? '—'}</p>
         </Card>
 
         <Card title="KYC documents">
@@ -103,11 +103,11 @@ export default function VendorDetailPage() {
               {vendor.documents.map((d) => (
                 <li
                   key={d.id}
-                  className="flex items-center justify-between border-b border-neutral-800 pb-2 last:border-b-0"
+                  className="flex items-center justify-between border-b border-bg-muted pb-2 last:border-b-0"
                 >
                   <div>
                     <p>{d.doc_type}</p>
-                    <p className="text-xs text-neutral-500">
+                    <p className="text-xs text-cream-muted">
                       {d.file_name} · {(d.size_bytes / 1024).toFixed(0)} KB · {d.mime_type}
                     </p>
                   </div>
@@ -115,12 +115,12 @@ export default function VendorDetailPage() {
               ))}
             </ul>
           ) : (
-            <p className="text-neutral-400">No documents uploaded.</p>
+            <p className="text-cream-muted">No documents uploaded.</p>
           )}
         </Card>
 
         <Card title="Timeline">
-          <ul className="space-y-2 text-sm text-neutral-300">
+          <ul className="space-y-2 text-sm text-cream-muted">
             <li>Created: {new Date(vendor.created_at).toLocaleString()}</li>
             <li>
               Submitted:{' '}
@@ -138,7 +138,7 @@ export default function VendorDetailPage() {
       </div>
 
       {reviewable && (
-        <div className="mt-10 flex items-center gap-3 border-t border-neutral-800 pt-8">
+        <div className="mt-10 flex items-center gap-3 border-t border-bg-muted pt-8">
           <button
             onClick={() => approve.mutate()}
             disabled={approve.isPending}
@@ -156,14 +156,14 @@ export default function VendorDetailPage() {
       )}
 
       {showReject && reviewable && (
-        <div className="mt-6 max-w-xl rounded-2xl border border-neutral-800 bg-bg-surface p-6">
-          <label className="block text-xs uppercase tracking-widest text-neutral-400">
+        <div className="mt-6 max-w-xl rounded-2xl border border-bg-muted bg-bg-surface p-6">
+          <label className="block text-xs uppercase tracking-widest text-cream-muted">
             Reason
           </label>
           <textarea
             value={reason}
             onChange={(e) => setReason(e.target.value)}
-            className="mt-2 min-h-[100px] w-full rounded-xl border border-neutral-800 bg-bg-muted p-3 text-sm outline-none focus:border-accent"
+            className="mt-2 min-h-[100px] w-full rounded-xl border border-bg-muted bg-bg-muted p-3 text-sm outline-none focus:border-accent"
             placeholder="Tell the merchant what to fix…"
           />
           {reject.isError && (
@@ -183,7 +183,7 @@ export default function VendorDetailPage() {
             </button>
             <button
               onClick={() => setShowReject(false)}
-              className="rounded-2xl border border-neutral-700 px-5 py-2.5 text-neutral-300"
+              className="rounded-2xl border border-bg-muted px-5 py-2.5 text-cream-muted"
             >
               Cancel
             </button>
@@ -196,8 +196,8 @@ export default function VendorDetailPage() {
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl border border-neutral-800 bg-bg-surface p-6">
-      <h2 className="text-xs uppercase tracking-widest text-neutral-400">{title}</h2>
+    <section className="rounded-2xl border border-bg-muted bg-bg-surface p-6">
+      <h2 className="text-xs uppercase tracking-widest text-cream-muted">{title}</h2>
       <div className="mt-3 text-sm">{children}</div>
     </section>
   );

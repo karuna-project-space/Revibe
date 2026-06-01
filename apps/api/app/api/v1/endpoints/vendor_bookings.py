@@ -14,12 +14,50 @@ from app.db.models.user import User
 from app.db.models.vendor import Vendor
 from app.schemas.booking import VendorBookingOut, VendorBookingStats, VendorReviewOut
 from app.schemas.cancellation import CancelBookingIn
+from app.schemas.treatment import FollowUpRecommendIn, FollowUpScheduleIn
+from app.services import booking as booking_svc
 from app.services import cancellation as cancel_svc
 from app.services import vendor as vendor_svc
 
 router = APIRouter()
 
 BookingFilter = Literal["upcoming", "past", "all"]
+
+
+async def _booking_out(db, booking_id: UUID) -> VendorBookingOut:
+    """Re-fetch a booking with joined service + customer for the response."""
+    customer = aliased(User)
+    b, svc_name, cust_name, cust_phone, cust_id = (
+        await db.execute(
+            select(Booking, Service.name, customer.full_name, customer.phone, customer.id)
+            .join(Service, Service.id == Booking.service_id)
+            .join(customer, customer.id == Booking.customer_id)
+            .where(Booking.id == booking_id)
+        )
+    ).one()
+    return VendorBookingOut(
+        id=b.id,
+        starts_at=b.starts_at,
+        ends_at=b.ends_at,
+        status=b.status,
+        service_id=b.service_id,
+        service_name=svc_name,
+        customer_id=cust_id,
+        customer_name=cust_name,
+        customer_phone=cust_phone,
+        total_amount_cents=b.total_amount_cents,
+        currency=b.currency,
+        notes=b.notes,
+        cancelled_at=b.cancelled_at,
+        cancelled_by=b.cancelled_by,
+        cancellation_reason=b.cancellation_reason,
+        rescheduled_at=b.rescheduled_at,
+        rescheduled_count=b.rescheduled_count or 0,
+        treatment_package_id=b.treatment_package_id,
+        parent_booking_id=b.parent_booking_id,
+        followup_recommended_at=b.followup_recommended_at,
+        created_at=b.created_at,
+    )
 
 
 @router.get("/", response_model=list[VendorBookingOut])
@@ -74,6 +112,9 @@ async def list_vendor_bookings(
             cancellation_reason=b.cancellation_reason,
             rescheduled_at=b.rescheduled_at,
             rescheduled_count=b.rescheduled_count or 0,
+            treatment_package_id=b.treatment_package_id,
+            parent_booking_id=b.parent_booking_id,
+            followup_recommended_at=b.followup_recommended_at,
             created_at=b.created_at,
         )
         for b, svc_name, cust_name, cust_phone, cust_id in rows
@@ -139,6 +180,59 @@ async def cancel_booking(
         rescheduled_count=b.rescheduled_count or 0,
         created_at=b.created_at,
     )
+
+
+async def _my_booking_or_404(db, user, booking_id: UUID) -> Booking:
+    vendor = await vendor_svc.get_owner_vendor(db, user.id)
+    if vendor is None:
+        raise HTTPException(
+            status.HTTP_404_NOT_FOUND, "No vendor profile for this user"
+        )
+    booking = await db.scalar(
+        select(Booking).where(
+            Booking.id == booking_id,
+            Booking.vendor_id == vendor.id,
+            Booking.deleted_at.is_(None),
+        )
+    )
+    if booking is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Booking not found")
+    return booking
+
+
+@router.post("/{booking_id}/recommend-followup", response_model=VendorBookingOut)
+async def recommend_followup(
+    booking_id: UUID,
+    payload: FollowUpRecommendIn,
+    user: CurrentUser,
+    db: DbSession,
+) -> VendorBookingOut:
+    booking = await _my_booking_or_404(db, user, booking_id)
+    await booking_svc.recommend_followup(
+        db, booking=booking, when=payload.recommended_at
+    )
+    await db.commit()
+    return await _booking_out(db, booking.id)
+
+
+@router.post("/{booking_id}/schedule-followup", response_model=VendorBookingOut)
+async def schedule_followup(
+    booking_id: UUID,
+    payload: FollowUpScheduleIn,
+    user: CurrentUser,
+    db: DbSession,
+) -> VendorBookingOut:
+    parent = await _my_booking_or_404(db, user, booking_id)
+    try:
+        followup = await booking_svc.schedule_followup_by_vendor(
+            db, parent=parent, starts_at=payload.starts_at, notes=payload.notes
+        )
+    except booking_svc.SlotUnavailable as e:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(e)) from None
+    except booking_svc.ServiceNotFound as e:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(e)) from None
+    await db.commit()
+    return await _booking_out(db, followup.id)
 
 
 @router.get("/stats", response_model=VendorBookingStats)

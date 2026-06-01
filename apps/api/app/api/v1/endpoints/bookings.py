@@ -60,11 +60,19 @@ async def create_my_booking(
             notes=payload.notes,
             promo_code=payload.promo_code,
             gift_card_code=payload.gift_card_code,
+            use_treatment_package=payload.use_treatment_package,
+            treatment_package_id=payload.treatment_package_id,
+            use_wellness_program=payload.use_wellness_program,
+            parent_booking_id=payload.parent_booking_id,
         )
     except booking_svc.VendorNotApproved as e:
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(e)) from None
     except booking_svc.ServiceNotFound as e:
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(e)) from None
+    except booking_svc.NoTreatmentSessions as e:
+        raise HTTPException(status.HTTP_402_PAYMENT_REQUIRED, str(e)) from None
+    except booking_svc.NoWellnessProgramSessions as e:
+        raise HTTPException(status.HTTP_402_PAYMENT_REQUIRED, str(e)) from None
     except booking_svc.SlotUnavailable as e:
         raise HTTPException(status.HTTP_409_CONFLICT, str(e)) from None
     except promo_svc.PromoNotFound as e:

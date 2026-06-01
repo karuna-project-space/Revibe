@@ -5,14 +5,19 @@ import { notFound } from 'next/navigation';
 import { Nav } from '@/components/Nav';
 import {
   ApiError,
+  BILLING_LABEL,
   CATEGORY_LABELS,
   formatDiscount,
   formatPrice,
+  getAmenityCatalog,
   getPublicVendor,
   getVendorGiftCardOffering,
+  listVendorAmenities,
+  listVendorPlans,
   listVendorPromotions,
   listVendorReviews,
   listVendorServices,
+  listVendorStaff,
 } from '@/lib/api';
 
 interface PageProps {
@@ -28,12 +33,22 @@ export default async function VendorPage({ params }: PageProps) {
   });
   if (!vendor) notFound();
 
-  const [services, reviews, promotions, giftCard] = await Promise.all([
-    listVendorServices(id).catch(() => []),
-    listVendorReviews(id, { limit: 12 }).catch(() => []),
-    listVendorPromotions(id).catch(() => []),
-    getVendorGiftCardOffering(id).catch(() => null),
-  ]);
+  const [services, reviews, promotions, giftCard, plans, staff, amenities, amenityCatalog] =
+    await Promise.all([
+      listVendorServices(id).catch(() => []),
+      listVendorReviews(id, { limit: 12 }).catch(() => []),
+      listVendorPromotions(id).catch(() => []),
+      getVendorGiftCardOffering(id).catch(() => null),
+      listVendorPlans(id).catch(() => []),
+      listVendorStaff(id).catch(() => []),
+      listVendorAmenities(id).catch(() => []),
+      getAmenityCatalog().catch(() => []),
+    ]);
+
+  const amenityLabel = (key: string, custom: string | null) => {
+    const def = amenityCatalog.find((a) => a.key === key);
+    return def?.label ?? custom ?? key;
+  };
 
   const primary = vendor.primary_location;
 
@@ -147,6 +162,78 @@ export default async function VendorPage({ params }: PageProps) {
             </section>
           )}
 
+          {/* Memberships */}
+          {plans.length > 0 && (
+            <section className="mt-14">
+              <span className="eyebrow">Become a member</span>
+              <h2 className="mt-3 font-display text-3xl text-cream">
+                Membership <span className="italic-accent">plans</span>
+              </h2>
+              <div className="mt-6 grid gap-4 md:grid-cols-2">
+                {plans.map((p) => {
+                  const perks = p.perks
+                    ? p.perks
+                        .split('\n')
+                        .map((s) => s.trim())
+                        .filter(Boolean)
+                    : [];
+                  return (
+                    <div
+                      key={p.id}
+                      className="rounded-3xl border border-bg-elevated bg-bg-surface p-6"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <h3
+                          className="text-2xl text-cream"
+                          style={{ fontFamily: 'var(--font-fraunces)' }}
+                        >
+                          {p.name}
+                        </h3>
+                        <div className="text-right">
+                          <p
+                            className="text-2xl text-cream"
+                            style={{ fontFamily: 'var(--font-fraunces)', fontWeight: 700 }}
+                          >
+                            {formatPrice(p.price_amount_cents, p.price_currency)}
+                          </p>
+                          <p className="text-xs text-cream-dim">
+                            {BILLING_LABEL[p.billing_period]}
+                          </p>
+                        </div>
+                      </div>
+                      {p.description && (
+                        <p className="mt-2 text-sm text-cream-muted">
+                          {p.description}
+                        </p>
+                      )}
+                      {perks.length > 0 && (
+                        <ul className="mt-4 space-y-1.5">
+                          {perks.map((perk, i) => (
+                            <li
+                              key={i}
+                              className="flex items-start gap-2 text-sm text-cream-muted"
+                            >
+                              <span className="mt-0.5 text-accent">✓</span>
+                              <span>{perk}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      {p.max_concurrent_visits && (
+                        <p className="mt-3 text-xs text-cream-dim">
+                          Up to {p.max_concurrent_visits} visits / period
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="mt-4 text-xs text-cream-dim">
+                Subscribe in the app — search, tap this venue, then pick a plan.
+              </p>
+            </section>
+          )}
+
           {/* Services */}
           {services.length > 0 && (
             <section className="mt-14">
@@ -192,6 +279,102 @@ export default async function VendorPage({ params }: PageProps) {
                   </li>
                 ))}
               </ul>
+            </section>
+          )}
+
+          {/* Team */}
+          {staff.length > 0 && (
+            <section className="mt-14">
+              <span className="eyebrow">Your hosts</span>
+              <h2 className="mt-3 font-display text-3xl text-cream">
+                Meet the <span className="italic-accent">team</span>
+              </h2>
+              <div className="mt-6 grid gap-4 md:grid-cols-2">
+                {staff.map((m) => (
+                  <div
+                    key={m.id}
+                    className="rounded-3xl border border-bg-elevated bg-bg-surface p-5"
+                  >
+                    <div className="flex items-start gap-4">
+                      {m.photo_url ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={m.photo_url}
+                          alt={m.name}
+                          className="h-16 w-16 rounded-full border border-bg-elevated object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-16 w-16 items-center justify-center rounded-full border border-bg-elevated bg-bg-elevated text-xl text-cream-dim">
+                          {m.name.slice(0, 1)}
+                        </div>
+                      )}
+                      <div className="flex-1">
+                        <h3
+                          className="text-lg text-cream"
+                          style={{ fontFamily: 'var(--font-fraunces)' }}
+                        >
+                          {m.name}
+                        </h3>
+                        {m.title && (
+                          <p className="text-sm text-accent">{m.title}</p>
+                        )}
+                        <p className="mt-1 text-xs text-cream-dim">
+                          {m.years_experience != null &&
+                            `${m.years_experience} yr${m.years_experience === 1 ? '' : 's'} exp`}
+                          {m.years_experience != null && m.languages && ' · '}
+                          {m.languages}
+                        </p>
+                      </div>
+                    </div>
+                    {m.bio && (
+                      <p className="mt-3 text-sm leading-6 text-cream-muted">
+                        {m.bio}
+                      </p>
+                    )}
+                    {m.credentials.length > 0 && (
+                      <ul className="mt-4 space-y-1 border-t border-bg-elevated pt-3">
+                        {m.credentials.map((c) => (
+                          <li
+                            key={c.id}
+                            className="flex items-start gap-2 text-xs"
+                          >
+                            <span className="mt-0.5 text-accent">✓</span>
+                            <span className="text-cream-muted">
+                              {c.name}
+                              {c.issuer && (
+                                <span className="text-cream-dim">
+                                  {' '}
+                                  · {c.issuer}
+                                </span>
+                              )}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Amenities */}
+          {amenities.length > 0 && (
+            <section className="mt-14">
+              <span className="eyebrow">What to expect</span>
+              <h2 className="mt-3 font-display text-3xl text-cream">
+                On <span className="italic-accent">site</span>
+              </h2>
+              <div className="mt-5 flex flex-wrap gap-2">
+                {amenities.map((a) => (
+                  <span
+                    key={a.id}
+                    className="rounded-full border border-bg-elevated bg-bg-surface px-3.5 py-1.5 text-sm text-cream-muted"
+                  >
+                    ✓ {amenityLabel(a.amenity_key, a.custom_label)}
+                  </span>
+                ))}
+              </div>
             </section>
           )}
 

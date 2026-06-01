@@ -112,7 +112,7 @@ export default function RegionsPage() {
                 className={`flex items-center gap-2 rounded-full border px-4 py-2 text-sm transition ${
                   isOn
                     ? 'border-accent bg-accent/10 text-cream'
-                    : 'border-neutral-800 text-cream-muted hover:border-cream-muted hover:text-cream'
+                    : 'border-bg-muted text-cream-muted hover:border-cream-muted hover:text-cream'
                 }`}
               >
                 <span>{c?.flag ?? '🏳️'}</span>
@@ -138,7 +138,7 @@ export default function RegionsPage() {
               className={`flex items-center gap-2 rounded-full border-2 border-dashed px-4 py-2 text-sm transition ${
                 addOpen
                   ? 'border-accent text-cream'
-                  : 'border-neutral-800 text-cream-muted hover:border-cream-muted hover:text-cream'
+                  : 'border-bg-muted text-cream-muted hover:border-cream-muted hover:text-cream'
               }`}
             >
               {addOpen ? '×' : '+'} {addOpen ? 'Close' : 'Add region'}
@@ -149,28 +149,28 @@ export default function RegionsPage() {
 
       {/* ---- Add-region popover ---- */}
       {addOpen && available.length > 0 && (
-        <section className="mt-4 rounded-2xl border border-neutral-800 bg-bg-surface p-4">
+        <section className="mt-4 rounded-2xl border border-bg-muted bg-bg-surface p-4">
           <p className="mb-3 text-[10px] uppercase tracking-widest text-cream-dim">
             Pick a country to add
           </p>
-          <div className="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-4">
+          <select
+            className="input"
+            value=""
+            disabled={add.isPending}
+            onChange={(e) => {
+              if (e.target.value) {
+                add.mutate(e.target.value);
+                setAddOpen(false);
+              }
+            }}
+          >
+            <option value="">Select a country…</option>
             {available.map((c) => (
-              <button
-                key={c.code}
-                onClick={() => add.mutate(c.code)}
-                disabled={add.isPending}
-                className="flex items-center gap-2 rounded-xl border border-neutral-800 px-3 py-2 text-left text-sm transition hover:border-accent/50 disabled:opacity-60"
-              >
-                <span>{c.flag}</span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-cream">{c.name}</p>
-                  <p className="text-[10px] uppercase tracking-widest text-cream-dim">
-                    {c.currency}
-                  </p>
-                </div>
-              </button>
+              <option key={c.code} value={c.code}>
+                {c.flag} {c.name} · {c.currency}
+              </option>
             ))}
-          </div>
+          </select>
         </section>
       )}
 
@@ -180,7 +180,7 @@ export default function RegionsPage() {
       {selected && (
         <section className="mt-8">
           {/* Region actions strip */}
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-neutral-800 bg-bg-surface px-5 py-3">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-bg-muted bg-bg-surface px-5 py-3">
             <div className="flex items-center gap-3">
               <span className="text-2xl">
                 {COUNTRY_BY_CODE[selected.country]?.flag ?? '🏳️'}
@@ -199,7 +199,7 @@ export default function RegionsPage() {
                 <button
                   onClick={() => makePrimary.mutate(selected.id)}
                   disabled={makePrimary.isPending}
-                  className="rounded-full border border-neutral-800 px-3 py-1.5 text-xs text-cream-muted hover:border-cream-muted hover:text-cream"
+                  className="rounded-full border border-bg-muted px-3 py-1.5 text-xs text-cream-muted hover:border-cream-muted hover:text-cream"
                 >
                   Make primary
                 </button>
@@ -217,7 +217,7 @@ export default function RegionsPage() {
                     }
                   }}
                   disabled={remove.isPending}
-                  className="rounded-full border border-neutral-800 px-3 py-1.5 text-xs text-cream-muted transition hover:border-red-500/50 hover:text-red-400"
+                  className="rounded-full border border-bg-muted px-3 py-1.5 text-xs text-cream-muted transition hover:border-red-500/50 hover:text-red-400"
                 >
                   Remove region
                 </button>

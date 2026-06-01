@@ -30,7 +30,7 @@ const STATUS_TONE: Record<SupportStatus, string> = {
   awaiting_customer:
     'bg-sky-500/10 text-sky-400 border-sky-500/30',
   resolved: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
-  closed: 'bg-neutral-500/10 text-neutral-300 border-neutral-500/30',
+  closed: 'bg-bg-elevated text-cream-muted border-bg-muted/30',
 };
 
 export default function SupportPage() {
@@ -78,8 +78,8 @@ export default function SupportPage() {
           <p className="text-cream-muted">Loading…</p>
         ) : !tickets || tickets.length === 0 ? (
           <div
-            className="rounded-3xl border border-neutral-800 bg-bg-surface p-12 text-center"
-            style={{ fontFamily: 'var(--font-fraunces)', fontStyle: 'italic' }}
+            className="rounded-3xl border border-bg-muted bg-bg-surface p-12 text-center"
+            style={{ fontFamily: 'var(--font-inter)', fontStyle: 'italic' }}
           >
             <p className="text-base text-cream-dim">
               No tickets yet.
@@ -94,7 +94,7 @@ export default function SupportPage() {
               <li key={t.id}>
                 <Link
                   href={`/support/${t.id}`}
-                  className="block rounded-3xl border border-neutral-800 bg-bg-surface p-6 transition hover:border-accent/50"
+                  className="block rounded-3xl border border-bg-muted bg-bg-surface p-6 transition hover:border-accent/50"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="flex-1">
@@ -112,7 +112,7 @@ export default function SupportPage() {
                       </div>
                       <p
                         className="mt-2 text-lg text-cream"
-                        style={{ fontFamily: 'var(--font-fraunces)' }}
+                        style={{ fontFamily: 'var(--font-inter)' }}
                       >
                         {t.subject}
                       </p>
@@ -158,7 +158,7 @@ function NewTicketForm({ onCreated }: { onCreated: () => void | Promise<void> })
   const valid = subject.trim().length >= 2 && body.trim().length >= 2;
 
   return (
-    <section className="mt-8 rounded-3xl border border-neutral-800 bg-bg-surface p-7">
+    <section className="mt-8 rounded-3xl border border-bg-muted bg-bg-surface p-7">
       <h2 className="text-base font-semibold tracking-tight text-cream">
         New ticket
       </h2>
@@ -171,7 +171,7 @@ function NewTicketForm({ onCreated }: { onCreated: () => void | Promise<void> })
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
             placeholder="One-line summary"
-            className="mt-2 w-full rounded-xl border border-neutral-800 bg-transparent px-4 py-3 text-cream outline-none focus:border-accent"
+            className="mt-2 w-full rounded-xl border border-bg-muted bg-transparent px-4 py-3 text-cream outline-none focus:border-accent"
           />
         </label>
         <label className="block">
@@ -181,7 +181,7 @@ function NewTicketForm({ onCreated }: { onCreated: () => void | Promise<void> })
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value as SupportCategory)}
-            className="mt-2 w-full rounded-xl border border-neutral-800 bg-transparent px-4 py-3 text-cream outline-none focus:border-accent"
+            className="mt-2 w-full rounded-xl border border-bg-muted bg-transparent px-4 py-3 text-cream outline-none focus:border-accent"
           >
             {CATEGORY_OPTIONS.map((c) => (
               <option key={c} value={c} className="bg-bg">
@@ -199,7 +199,7 @@ function NewTicketForm({ onCreated }: { onCreated: () => void | Promise<void> })
             onChange={(e) => setBody(e.target.value)}
             rows={5}
             placeholder="Describe what's happening, with steps if relevant."
-            className="mt-2 w-full rounded-xl border border-neutral-800 bg-transparent px-4 py-3 text-cream outline-none focus:border-accent"
+            className="mt-2 w-full rounded-xl border border-bg-muted bg-transparent px-4 py-3 text-cream outline-none focus:border-accent"
           />
         </label>
       </div>

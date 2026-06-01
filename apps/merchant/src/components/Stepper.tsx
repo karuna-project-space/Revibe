@@ -25,7 +25,7 @@ export function Stepper({ steps, current, onJump }: StepperProps) {
                   'bg-accent text-bg ' +
                     (clickable ? 'hover:bg-accent/80 cursor-pointer' : ''),
                 state === 'active' && 'border border-accent text-accent',
-                state === 'todo' && 'border border-neutral-800 text-neutral-500',
+                state === 'todo' && 'border border-bg-muted text-cream-muted',
               ]
                 .filter(Boolean)
                 .join(' ')}
@@ -46,7 +46,7 @@ export function Stepper({ steps, current, onJump }: StepperProps) {
             <span
               className={
                 state === 'todo'
-                  ? 'text-sm text-neutral-500'
+                  ? 'text-sm text-cream-muted'
                   : state === 'active'
                     ? 'text-sm text-cream'
                     : clickable
@@ -60,7 +60,7 @@ export function Stepper({ steps, current, onJump }: StepperProps) {
             {i < steps.length - 1 && (
               <span
                 className={`mx-2 h-px w-8 ${
-                  i < current ? 'bg-accent' : 'bg-neutral-800'
+                  i < current ? 'bg-accent' : 'bg-bg-elevated'
                 }`}
                 aria-hidden
               />

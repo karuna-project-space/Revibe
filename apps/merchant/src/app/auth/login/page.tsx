@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
+import { HeroGlow } from '@/components/HeroGlow';
 import { ApiError } from '@/lib/api';
 import { requestOtp } from '@/lib/auth';
 
@@ -38,24 +39,47 @@ export default function LoginPage() {
 
   return (
     <main className="grid min-h-screen grid-cols-1 lg:grid-cols-2">
-      <aside className="relative hidden bg-bg-elevated lg:flex">
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-bg/80" />
-        <div className="relative z-10 flex flex-col justify-between p-16">
-          <span className="eyebrow">Revibe for Business</span>
-          <div>
-            <h1 className="h1-display text-[64px] leading-[64px]">
-              Run your <span className="italic-accent text-[64px]">space</span>
-            </h1>
-            <p
-              style={{ fontFamily: 'var(--font-fraunces)' }}
-              className="mt-6 max-w-md text-lg leading-7 text-cream-muted"
+      {/* Hero panel — circular glow motif from the reference dashboard. */}
+      <aside className="relative hidden overflow-hidden lg:flex lg:flex-col lg:items-center lg:justify-center lg:px-20">
+        <div className="flex max-w-md flex-col items-center text-center">
+          <HeroGlow size={220}>
+            {/* A simple storefront icon for the merchant portal. */}
+            <svg
+              width="64"
+              height="64"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
             >
-              Bookings, promotions, gift cards — all from one place. Your customers find you through the Revibe Concierge.
-            </p>
+              <path d="M3 7l1.5-3h15L21 7v2a2 2 0 0 1-2 2 2 2 0 0 1-2-2 2 2 0 0 1-2 2 2 2 0 0 1-2-2 2 2 0 0 1-2 2 2 2 0 0 1-2-2 2 2 0 0 1-2 2 2 2 0 0 1-2-2V7Z" />
+              <path d="M4 11v9h16v-9" />
+              <path d="M9 20v-5h6v5" />
+            </svg>
+          </HeroGlow>
+
+          <div className="mt-16">
+            <span className="status-pill">For Business</span>
           </div>
+          <h1 className="mt-8 h1-display text-[56px] leading-[60px]">
+            Run your{' '}
+            <span className="italic-accent text-[56px]">space</span>
+            <br />
+            with calm.
+          </h1>
+          <p
+            style={{ fontFamily: 'var(--font-inter)' }}
+            className="mt-6 max-w-md text-base leading-7 text-cream-muted"
+          >
+            Bookings, promotions, gift cards, treatments — all from one place.
+            Your customers find you through the Revibe Concierge.
+          </p>
         </div>
       </aside>
 
+      {/* Sign-in form. */}
       <section className="flex items-center justify-center px-8 py-20 lg:px-20">
         <form onSubmit={onSubmit} className="w-full max-w-md">
           <span className="eyebrow">Sign in</span>
@@ -76,8 +100,8 @@ export default function LoginPage() {
               placeholder="+14155552671"
               type="tel"
               autoComplete="tel"
-              style={{ fontFamily: 'var(--font-fraunces)' }}
-              className="mt-2 w-full border-b border-bg-elevated bg-transparent py-3 text-3xl text-cream outline-none focus:border-accent"
+              style={{ fontFamily: 'var(--font-inter)' }}
+              className="mt-2 w-full border-b border-bg-muted bg-transparent py-3 text-3xl text-cream outline-none focus:border-accent"
             />
           </label>
           {error && <p className="mt-3 text-sm text-terracotta-soft">{error}</p>}
@@ -85,10 +109,9 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={!valid || loading}
-            className="mt-10 w-full rounded-full bg-cream py-4 font-medium text-ink transition disabled:opacity-50"
-            style={{ fontFamily: 'var(--font-inter)' }}
+            className="btn-gradient mt-10 w-full"
           >
-            {loading ? 'Sending…' : 'Send code'}
+            {loading ? 'Sending…' : 'Send code →'}
           </button>
         </form>
       </section>

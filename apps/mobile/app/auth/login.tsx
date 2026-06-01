@@ -13,6 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { requestOtp } from '@/api/auth';
 import { ApiError } from '@/api/client';
+import { GradientBackground } from '@/components/GradientBackground';
 
 const E164 = /^\+[1-9]\d{6,14}$/;
 
@@ -44,7 +45,8 @@ export default function LoginScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-bg">
+    <GradientBackground variant="hero">
+      <SafeAreaView className="flex-1">
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         className="flex-1 px-8 pt-20"
@@ -56,12 +58,12 @@ export default function LoginScreen() {
           Revibe
         </Text>
         <Text
-          style={{ fontFamily: 'Fraunces_700Bold' }}
+          style={{ fontFamily: 'Inter_700Bold' }}
           className="mt-6 text-5xl leading-tight text-cream"
         >
           Welcome,{'\n'}
           <Text
-            style={{ fontFamily: 'Fraunces_400Italic_opsz72' }}
+            style={{ fontFamily: 'Inter_500Medium' }}
             className="text-accent"
           >
             unwind
@@ -85,12 +87,12 @@ export default function LoginScreen() {
             value={phone}
             onChangeText={setPhone}
             placeholder="+1 415 555 2671"
-            placeholderTextColor="#5a4636"
+            placeholderTextColor="#647a93"
             keyboardType="phone-pad"
             autoComplete="tel"
             autoCorrect={false}
             inputMode="tel"
-            style={{ fontFamily: 'Fraunces_400Regular' }}
+            style={{ fontFamily: 'Inter_400Regular' }}
             className="mt-3 border-b border-bg-elevated py-3 text-3xl text-cream"
           />
           {error && (
@@ -111,7 +113,7 @@ export default function LoginScreen() {
           }`}
         >
           {loading ? (
-            <ActivityIndicator color="#1a100a" />
+            <ActivityIndicator color="#0b1626" />
           ) : (
             <Text
               style={{ fontFamily: 'Inter_600SemiBold' }}
@@ -129,6 +131,7 @@ export default function LoginScreen() {
           By continuing you agree to Revibe&apos;s terms and privacy notice.
         </Text>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+      </SafeAreaView>
+    </GradientBackground>
   );
 }

@@ -4,12 +4,17 @@ Usage:
     uv run python scripts/reindex_vendors.py
 """
 import asyncio
+import sys
+from pathlib import Path
 
-from sqlalchemy import select
+# Allow `uv run python scripts/reindex_vendors.py` from the api dir.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app.db.models.vendor import Vendor, VendorLocation
-from app.db.session import SessionLocal
-from app.services import search as search_svc
+from sqlalchemy import select  # noqa: E402
+
+from app.db.models.vendor import Vendor, VendorLocation  # noqa: E402
+from app.db.session import SessionLocal  # noqa: E402
+from app.services import search as search_svc  # noqa: E402
 
 
 async def main() -> int:

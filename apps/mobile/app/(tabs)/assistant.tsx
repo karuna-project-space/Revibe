@@ -119,12 +119,12 @@ export default function AssistantScreen() {
           Concierge
         </Text>
         <Text
-          style={{ fontFamily: 'Fraunces_700Bold' }}
+          style={{ fontFamily: 'Inter_700Bold' }}
           className="mt-2 text-[32px] leading-[36px] text-cream"
         >
           Ask, and{' '}
           <Text
-            style={{ fontFamily: 'Fraunces_400Italic_opsz72' }}
+            style={{ fontFamily: 'Inter_500Medium' }}
             className="text-accent"
           >
             I&apos;ll arrange
@@ -158,7 +158,7 @@ export default function AssistantScreen() {
               value={input}
               onChangeText={setInput}
               placeholder="Message your concierge"
-              placeholderTextColor="#5a4636"
+              placeholderTextColor="#647a93"
               style={{ fontFamily: 'Inter_400Regular' }}
               className="ml-3 max-h-32 flex-1 py-2 text-[15px] text-cream"
               multiline
@@ -172,12 +172,12 @@ export default function AssistantScreen() {
               }`}
             >
               {sending ? (
-                <ActivityIndicator color="#1a100a" />
+                <ActivityIndicator color="#0b1626" />
               ) : (
                 <Feather
                   name="arrow-up"
                   size={18}
-                  color={input.trim() ? '#1a100a' : '#5a4636'}
+                  color={input.trim() ? '#0b1626' : '#647a93'}
                 />
               )}
             </Pressable>
@@ -192,7 +192,7 @@ function Suggestion({ text }: { text: string }) {
   return (
     <View className="self-start rounded-full border border-bg-elevated bg-bg-surface px-4 py-2.5">
       <Text
-        style={{ fontFamily: 'Fraunces_400Italic_opsz72' }}
+        style={{ fontFamily: 'Inter_500Medium' }}
         className="text-[14px] text-cream-muted"
       >
         &ldquo;{text}&rdquo;
@@ -289,7 +289,7 @@ function Bubble({ msg }: { msg: ChatMessage }) {
           </View>
         ) : msg.streaming && msg.tools.length === 0 ? (
           <View className="mt-2 rounded-[24px] rounded-bl-lg bg-bg-surface px-5 py-4">
-            <ActivityIndicator color="#c8a35a" />
+            <ActivityIndicator color="#4a9eff" />
           </View>
         ) : null}
       </View>
@@ -305,14 +305,14 @@ function ToolCard({ tool }: { tool: ToolEvent }) {
     <View className="mb-2 rounded-3xl border border-bg-elevated bg-bg-surface p-4">
       <View className="flex-row items-center gap-2.5">
         {inProgress ? (
-          <ActivityIndicator color="#c8a35a" size="small" />
+          <ActivityIndicator color="#4a9eff" size="small" />
         ) : tool.isError ? (
           <View className="h-4 w-4 items-center justify-center rounded-full bg-terracotta/30">
-            <Feather name="x" size={10} color="#d2865e" />
+            <Feather name="x" size={10} color="#fb923c" />
           </View>
         ) : (
           <View className="h-4 w-4 items-center justify-center rounded-full bg-accent/30">
-            <Feather name="check" size={10} color="#c8a35a" />
+            <Feather name="check" size={10} color="#4a9eff" />
           </View>
         )}
         <Text

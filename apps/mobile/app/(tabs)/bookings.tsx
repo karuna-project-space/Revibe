@@ -28,6 +28,7 @@ import {
   rescheduleBooking,
   rescheduleQuote,
 } from '@/api/booking';
+import { GradientBackground } from '@/components/GradientBackground';
 import { listMyReviews } from '@/api/reviews';
 
 export default function BookingsScreen() {
@@ -57,7 +58,8 @@ export default function BookingsScreen() {
   );
 
   return (
-    <SafeAreaView className="flex-1 bg-bg" edges={['top']}>
+    <GradientBackground variant="app">
+      <SafeAreaView className="flex-1" edges={['top']}>
       <View className="px-7 pt-2">
         <Text
           style={{ fontFamily: 'Inter_500Medium' }}
@@ -66,7 +68,7 @@ export default function BookingsScreen() {
           Your time
         </Text>
         <Text
-          style={{ fontFamily: 'Fraunces_700Bold' }}
+          style={{ fontFamily: 'Inter_700Bold' }}
           className="mt-3 text-[40px] leading-[44px] text-cream"
         >
           Bookings
@@ -80,7 +82,7 @@ export default function BookingsScreen() {
               Outstanding cancellation fee
             </Text>
             <Text
-              style={{ fontFamily: 'Fraunces_400Regular' }}
+              style={{ fontFamily: 'Inter_400Regular' }}
               className="mt-2 text-[15px] text-cream"
             >
               {pendingFees
@@ -94,7 +96,7 @@ export default function BookingsScreen() {
 
       {isLoading ? (
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator color="#c8a35a" />
+          <ActivityIndicator color="#4a9eff" />
         </View>
       ) : isError ? (
         <View className="flex-1 items-center justify-center px-10">
@@ -139,9 +141,9 @@ export default function BookingsScreen() {
           )}
           ListEmptyComponent={
             <View className="mt-16 items-center px-6">
-              <Feather name="calendar" size={28} color="#5a4636" />
+              <Feather name="calendar" size={28} color="#647a93" />
               <Text
-                style={{ fontFamily: 'Fraunces_400Italic_opsz72' }}
+                style={{ fontFamily: 'Inter_500Medium' }}
                 className="mt-5 text-center text-[18px] text-cream-dim"
               >
                 No bookings yet.
@@ -179,7 +181,8 @@ export default function BookingsScreen() {
           }}
         />
       )}
-    </SafeAreaView>
+      </SafeAreaView>
+    </GradientBackground>
   );
 }
 
@@ -224,20 +227,42 @@ function BookingRow({
     <View className="rounded-3xl bg-bg-surface p-6">
       <View className="flex-row items-start justify-between">
         <View className="flex-1 pr-3">
+          <View className="flex-row flex-wrap items-center gap-2">
+            <Text
+              style={{ fontFamily: 'Inter_500Medium' }}
+              className="text-[10px] uppercase tracking-widest text-accent"
+            >
+              {booking.status.replaceAll('_', ' ')}
+            </Text>
+            {booking.parent_booking_id && (
+              <View className="rounded-full bg-sky-500/15 px-2 py-0.5">
+                <Text
+                  style={{ fontFamily: 'Inter_500Medium' }}
+                  className="text-[9px] uppercase tracking-widest text-sky-300"
+                >
+                  Follow-up
+                </Text>
+              </View>
+            )}
+            {booking.treatment_package_id && (
+              <View className="rounded-full bg-bg-elevated px-2 py-0.5">
+                <Text
+                  style={{ fontFamily: 'Inter_500Medium' }}
+                  className="text-[9px] uppercase tracking-widest text-cream-muted"
+                >
+                  Course session
+                </Text>
+              </View>
+            )}
+          </View>
           <Text
-            style={{ fontFamily: 'Inter_500Medium' }}
-            className="text-[10px] uppercase tracking-widest text-accent"
-          >
-            {booking.status.replaceAll('_', ' ')}
-          </Text>
-          <Text
-            style={{ fontFamily: 'Fraunces_700Bold' }}
+            style={{ fontFamily: 'Inter_700Bold' }}
             className="mt-2 text-[22px] leading-[26px] text-cream"
           >
             {date}
           </Text>
           <Text
-            style={{ fontFamily: 'Fraunces_400Italic_opsz72' }}
+            style={{ fontFamily: 'Inter_500Medium' }}
             className="text-[15px] text-cream-muted"
           >
             at {time}
@@ -287,13 +312,36 @@ function BookingRow({
         </View>
       )}
 
+      {booking.followup_recommended_at &&
+        booking.status !== 'cancelled' && (
+          <View className="mt-3 rounded-2xl border border-accent/30 bg-accent/5 p-3">
+            <Text
+              style={{ fontFamily: 'Inter_500Medium' }}
+              className="text-[10px] uppercase tracking-widest text-accent"
+            >
+              Follow-up suggested
+            </Text>
+            <Text
+              style={{ fontFamily: 'Inter_400Regular' }}
+              className="mt-1 text-xs text-cream-muted"
+            >
+              Your clinic recommends a follow-up around{' '}
+              {new Date(booking.followup_recommended_at).toLocaleDateString(
+                undefined,
+                { day: 'numeric', month: 'long' },
+              )}
+              .
+            </Text>
+          </View>
+        )}
+
       <View className="mt-4 flex-row flex-wrap gap-2">
         {canReview && (
           <Pressable
             onPress={onReview}
             className="flex-row items-center gap-2 rounded-full border border-accent px-4 py-2.5"
           >
-            <Feather name="star" size={13} color="#c8a35a" />
+            <Feather name="star" size={13} color="#4a9eff" />
             <Text
               style={{ fontFamily: 'Inter_500Medium' }}
               className="text-sm text-accent"
@@ -307,7 +355,7 @@ function BookingRow({
             onPress={onReschedule}
             className="flex-row items-center gap-2 rounded-full border border-bg-elevated px-4 py-2.5"
           >
-            <Feather name="calendar" size={13} color="#c4b29c" />
+            <Feather name="calendar" size={13} color="#9fb4cb" />
             <Text
               style={{ fontFamily: 'Inter_500Medium' }}
               className="text-sm text-cream-muted"
@@ -321,7 +369,7 @@ function BookingRow({
             onPress={onCancel}
             className="flex-row items-center gap-2 rounded-full border border-bg-elevated px-4 py-2.5"
           >
-            <Feather name="x" size={13} color="#c4b29c" />
+            <Feather name="x" size={13} color="#9fb4cb" />
             <Text
               style={{ fontFamily: 'Inter_500Medium' }}
               className="text-sm text-cream-muted"
@@ -334,7 +382,7 @@ function BookingRow({
 
       {isPast && alreadyReviewed && (
         <View className="mt-3 flex-row items-center gap-1.5">
-          <Feather name="check-circle" size={12} color="#7a8a76" />
+          <Feather name="check-circle" size={12} color="#5eb89a" />
           <Text
             style={{ fontFamily: 'Inter_400Regular' }}
             className="text-xs text-cream-dim"
@@ -380,12 +428,12 @@ function CancelSheet({
           Cancel booking
         </Text>
         <Text
-          style={{ fontFamily: 'Fraunces_700Bold' }}
+          style={{ fontFamily: 'Inter_700Bold' }}
           className="mt-2 text-[28px] text-cream"
         >
           Are you{' '}
           <Text
-            style={{ fontFamily: 'Fraunces_400Italic_opsz72' }}
+            style={{ fontFamily: 'Inter_500Medium' }}
             className="text-accent"
           >
             sure
@@ -410,7 +458,7 @@ function CancelSheet({
                   Late cancellation
                 </Text>
                 <Text
-                  style={{ fontFamily: 'Fraunces_400Regular' }}
+                  style={{ fontFamily: 'Inter_400Regular' }}
                   className="mt-2 text-[15px] leading-6 text-cream"
                 >
                   Cancelling within {quote.free_cancellation_hours}h of the
@@ -430,7 +478,7 @@ function CancelSheet({
                   Free cancellation
                 </Text>
                 <Text
-                  style={{ fontFamily: 'Fraunces_400Regular' }}
+                  style={{ fontFamily: 'Inter_400Regular' }}
                   className="mt-2 text-[15px] leading-6 text-cream"
                 >
                   More than {quote.free_cancellation_hours}h before the
@@ -451,7 +499,7 @@ function CancelSheet({
           value={reason}
           onChangeText={setReason}
           placeholder="What's coming up?"
-          placeholderTextColor="#5a4636"
+          placeholderTextColor="#647a93"
           multiline
           style={{ fontFamily: 'Inter_400Regular' }}
           className="mt-3 min-h-[80px] rounded-2xl border border-bg-elevated bg-transparent p-4 text-[14px] text-cream"
@@ -565,12 +613,12 @@ function RescheduleSheet({
           Reschedule booking
         </Text>
         <Text
-          style={{ fontFamily: 'Fraunces_700Bold' }}
+          style={{ fontFamily: 'Inter_700Bold' }}
           className="mt-2 text-[28px] text-cream"
         >
           Pick a new{' '}
           <Text
-            style={{ fontFamily: 'Fraunces_400Italic_opsz72' }}
+            style={{ fontFamily: 'Inter_500Medium' }}
             className="text-accent"
           >
             time
@@ -586,7 +634,7 @@ function RescheduleSheet({
               Outside the reschedule window
             </Text>
             <Text
-              style={{ fontFamily: 'Fraunces_400Regular' }}
+              style={{ fontFamily: 'Inter_400Regular' }}
               className="mt-2 text-[15px] leading-6 text-cream"
             >
               Reschedules need to happen at least{' '}
@@ -631,7 +679,7 @@ function RescheduleSheet({
                       {date.toLocaleDateString(undefined, { weekday: 'short' })}
                     </Text>
                     <Text
-                      style={{ fontFamily: 'Fraunces_700Bold' }}
+                      style={{ fontFamily: 'Inter_700Bold' }}
                       className={`mt-1 text-base ${
                         active ? 'text-ink' : 'text-cream'
                       }`}
@@ -653,10 +701,10 @@ function RescheduleSheet({
               Available times
             </Text>
             {slotsLoading ? (
-              <ActivityIndicator color="#c8a35a" className="mt-4" />
+              <ActivityIndicator color="#4a9eff" className="mt-4" />
             ) : !slots || slots.slots.length === 0 ? (
               <Text
-                style={{ fontFamily: 'Fraunces_400Italic_opsz72' }}
+                style={{ fontFamily: 'Inter_500Medium' }}
                 className="mt-4 text-[15px] text-cream-dim"
               >
                 Nothing free on this day. Try another.

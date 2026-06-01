@@ -7,15 +7,19 @@
 }
 
 body {
-  background: #1a100a;
-  color: #f5ebd8;
+  background-color: #0a1628;
+  background-image:
+    radial-gradient(at 18% 12%, rgba(59, 130, 246, 0.12) 0%, transparent 55%),
+    radial-gradient(at 82% 88%, rgba(52, 211, 153, 0.06) 0%, transparent 50%);
+  background-attachment: fixed;
+  color: #f0f4fa;
   font-family: var(--font-inter), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
 @layer components {
   .input {
-    @apply w-full rounded-2xl border border-bg-elevated bg-bg-surface px-4 py-3 text-cream placeholder:text-cream-dim focus:border-accent focus:outline-none;
+    @apply w-full rounded-2xl border border-bg-muted bg-bg-surface px-4 py-3 text-cream placeholder:text-cream-dim focus:border-accent focus:outline-none;
     font-family: var(--font-inter);
   }
   .eyebrow {
@@ -34,5 +38,30 @@ body {
     font-family: var(--font-fraunces);
     font-style: italic;
     @apply text-accent;
+  }
+  .btn-gradient {
+    @apply relative inline-flex items-center justify-center rounded-full px-6 py-3.5 text-sm font-medium text-white shadow-lg shadow-accent/30 transition;
+    background-image: linear-gradient(
+      135deg,
+      #3b82f6 0%,
+      #06b6d4 55%,
+      #34d399 100%
+    );
+  }
+  .btn-gradient:hover {
+    @apply shadow-accent/40;
+    filter: brightness(1.08);
+  }
+  .btn-gradient:disabled {
+    @apply opacity-50;
+    filter: none;
+  }
+  .status-pill {
+    @apply inline-flex items-center gap-2 rounded-full border border-bg-muted bg-bg-surface/60 px-4 py-1.5 text-xs text-accent;
+    font-family: var(--font-inter);
+  }
+  .status-pill::before {
+    content: '';
+    @apply h-1.5 w-1.5 rounded-full bg-sage shadow-[0_0_8px_rgba(52,211,153,0.6)];
   }
 }

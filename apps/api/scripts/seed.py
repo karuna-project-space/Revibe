@@ -25,7 +25,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import sys
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, time, timedelta
 from decimal import Decimal
 from pathlib import Path
 from uuid import UUID
@@ -41,9 +41,41 @@ from app.db.models.promotion import Promotion, PromotionRedemption
 from app.db.models.refresh_token import RefreshToken
 from app.db.models.review import Review
 from app.db.models.service import Service
+from app.db.models.subscription import (
+    Subscription,
+    SubscriptionPlan,
+    SubscriptionTransaction,
+)
+from app.db.models.cancellation_fee import CancellationFee
+from app.db.models.check_in import GymCheckIn
+from app.db.models.staff import (
+    VendorAmenity,
+    VendorStaff,
+    VendorStaffCredential,
+)
+from app.db.models.support import SupportTicket, SupportTicketMessage
 from app.db.models.user import User
 from app.db.models.vendor import Vendor, VendorDocument, VendorLocation
+from app.db.models.treatment import (
+    CustomerTreatmentPackage,
+    VendorTreatmentPackage,
+)
+from app.db.models.wellness_program import (
+    CustomerWellnessProgram,
+    CustomerWellnessProgramCredit,
+    VendorWellnessProgram,
+    VendorWellnessProgramItem,
+)
+from app.db.models.vendor_class import (
+    CustomerClassPackage,
+    VendorClassBooking,
+    VendorClassPackage,
+    VendorClassScheduleRule,
+    VendorClassSession,
+    VendorClassTemplate,
+)
 from app.db.session import SessionLocal
+from app.services import classes as class_svc
 from app.services import search as search_svc
 from app.services import vendor as vendor_svc
 
@@ -69,6 +101,22 @@ VENDOR_OWNERS = [
     ("+19905550008", "Calm Wellness Owner"),
     ("+19905550009", "The Aesthetics Clinic Owner"),
     ("+19905550010", "Movement Fitness Owner"),
+    # Additional approved vendors — gives the discover/search surfaces more
+    # variety (multiple spas, multiple fitness studios).
+    ("+19905550011", "Tranquil Touch Owner"),
+    ("+19905550012", "Pure Fitness Owner"),
+    ("+19905550013", "Glow Aesthetics Owner"),
+    ("+19905550014", "Mindful Yoga Owner"),
+]
+
+# Vendors that completed onboarding and are waiting in the admin approval
+# queue — exercises the admin /vendors flow (status='pending_review').
+PENDING_VENDOR_OWNERS = [
+    ("+19905550016", "Sapphire Wellness Owner"),
+    ("+19905550017", "Bay Area Derm Owner"),
+    ("+19905550018", "CrossFit District Owner"),
+    ("+19905550019", "Beauty Bar Owner"),
+    ("+19905550020", "Sanctuary Spa Owner"),
 ]
 
 REVIEWER_PERSONAS = [
@@ -77,6 +125,23 @@ REVIEWER_PERSONAS = [
     ("+19905550103", "Carla"),
     ("+19905550104", "Devi"),
     ("+19905550105", "Emil"),
+]
+
+# Extra demo customers — 12 to bring the total to 18+ and give every flow
+# (memberships, bookings, packages, programs, empty state) a body.
+EXTRA_CUSTOMERS = [
+    ("+19905550110", "Jenna Park"),
+    ("+19905550111", "Marcus Lee"),
+    ("+19905550112", "Sofia Reyes"),
+    ("+19905550113", "Daniel Chen"),
+    ("+19905550114", "Aisha Williams"),
+    ("+19905550115", "Tom Becker"),
+    ("+19905550116", "Lena Ivanov"),
+    ("+19905550117", "Ravi Patel"),
+    ("+19905550118", "Yuki Tanaka"),
+    ("+19905550119", "Marco Bianchi"),
+    ("+19905550120", "Fatima Al-Hassan"),
+    ("+19905550121", "Diego Morales"),
 ]
 
 # Cover photography per seed vendor (Unsplash CDN, public photos by ID).
@@ -93,6 +158,10 @@ COVER_IMAGES = {
     "calm-wellness-berkeley":    _UNSPLASH.format(id="1545389336-cf090694435e"),  # meditation
     "aesthetics-clinic-mumbai":  _UNSPLASH.format(id="1570172619644-dfd03ed5d881"),  # facial
     "movement-fitness-bengaluru": _UNSPLASH.format(id="1576678927484-cc907957088c"),  # fitness
+    "tranquil-touch-nyc":         _UNSPLASH.format(id="1540555700478-4be289fbecef"),  # spa
+    "pure-fitness-la":            _UNSPLASH.format(id="1571019613454-1cb2f99b2d8b"),  # gym
+    "glow-aesthetics-miami":      _UNSPLASH.format(id="1487412947147-5cebf100ffc2"),  # aesthetic
+    "mindful-yoga-austin":        _UNSPLASH.format(id="1599447421416-3414500d18a5"),  # yoga
 }
 
 
@@ -491,6 +560,173 @@ def vendor_blueprints() -> list[dict]:
             "promotion": None,
             "gift_card": None,
         },
+        # ---- Additional approved vendors (variety across categories) ----
+        {
+            "slug": "tranquil-touch-nyc",
+            "owner_phone": "+19905550011",
+            "name": "Tranquil Touch Spa",
+            "category": "spa",
+            "description": (
+                "A boutique day spa in SoHo — quiet rooms, organic oils, and "
+                "a tea ritual after every treatment."
+            ),
+            "location": {
+                "address_line1": "112 Mercer St",
+                "city": "New York",
+                "state": "NY",
+                "country": "US",
+                "postal_code": "10012",
+                "lat": 40.7237,
+                "lng": -74.0014,
+            },
+            "services": [
+                ("Aromatherapy Massage", "Calming oils, slow strokes.", 60, 11000, False),
+                ("Reflexology", "Pressure points for deep reset.", 45, 8500, False),
+                ("Detox Body Wrap", "Mineral wrap + steam finish.", 75, 14000, False),
+            ],
+            "ratings": [5, 4, 5, 5, 4],
+            "review_bodies": [
+                "Best 60 minutes of my month. Quiet and considered.",
+                "Reflexology session left me lighter on my feet.",
+                "Lovely staff, calming space.",
+                None,
+                "Detox wrap is a winter treat.",
+            ],
+            "promotion": {
+                "title": "First-visit reset",
+                "description": "15% off your first treatment.",
+                "discount_type": "percent",
+                "discount_value": 15,
+                "code": "TRANQUIL15",
+                "days_active": 30,
+            },
+            "gift_card": {
+                "denominations_cents": [5000, 10000, 20000, 50000],
+                "allow_custom_amount": False,
+                "validity_days": 365,
+            },
+        },
+        {
+            "slug": "pure-fitness-la",
+            "owner_phone": "+19905550012",
+            "name": "Pure Fitness",
+            "category": "fitness_studio",
+            "description": (
+                "HIIT, strength, and recovery in one west-side studio. Group "
+                "classes daily; PT by appointment."
+            ),
+            "location": {
+                "address_line1": "8501 Santa Monica Blvd",
+                "city": "Los Angeles",
+                "state": "CA",
+                "country": "US",
+                "postal_code": "90069",
+                "lat": 34.0900,
+                "lng": -118.3768,
+            },
+            "services": [
+                ("Personal Training (1hr)", "1:1 coaching session.", 60, 12000, False),
+                ("Group HIIT Class", "45-minute high-intensity circuit.", 45, 3000, False),
+                ("Fitness Assessment", "Movement screen + goal-setting consult.", 60, 7500, True),
+            ],
+            "ratings": [5, 5, 4, 5, 4, 5, 5],
+            "review_bodies": [
+                "Coaches actually correct your form. No phone-it-in vibes.",
+                "Classes are tough but the playlist gets me through.",
+                "Assessment was thorough — I knew exactly what to work on.",
+                None,
+                "Equipment is fresh, place is clean.",
+                "Pricing on PT is fair for west side.",
+                None,
+            ],
+            "promotion": {
+                "title": "New member trial",
+                "description": "Two free intro classes.",
+                "discount_type": "percent",
+                "discount_value": 100,
+                "code": None,
+                "days_active": 21,
+            },
+            "gift_card": None,
+        },
+        {
+            "slug": "glow-aesthetics-miami",
+            "owner_phone": "+19905550013",
+            "name": "Glow Aesthetics",
+            "category": "cosmetology",
+            "description": (
+                "Cosmetic skincare for sun-kissed skin — facials, peels, and "
+                "non-invasive treatments in Wynwood."
+            ),
+            "location": {
+                "address_line1": "2400 NW 2nd Ave",
+                "city": "Miami",
+                "state": "FL",
+                "country": "US",
+                "postal_code": "33127",
+                "lat": 25.7986,
+                "lng": -80.1979,
+            },
+            "services": [
+                ("Hydrafacial", "Cleanse, exfoliate, infuse.", 60, 18000, False),
+                ("Chemical Peel", "Light peel + post-care kit.", 45, 14000, True),
+                ("LED Light Therapy", "Add-on or standalone session.", 30, 6500, False),
+            ],
+            "ratings": [5, 5, 5, 4, 5, 5],
+            "review_bodies": [
+                "My skin looked photo-ready for a week.",
+                "Honest about which treatments my skin actually needed.",
+                None,
+                "The peel was gentler than I expected.",
+                "Loved the post-care guidance.",
+                "Booking was easy and I got in same day.",
+            ],
+            "promotion": None,
+            "gift_card": {
+                "denominations_cents": [10000, 20000, 30000],
+                "allow_custom_amount": True,
+                "min_amount_cents": 5000,
+                "max_amount_cents": 50000,
+                "validity_days": 365,
+            },
+        },
+        {
+            "slug": "mindful-yoga-austin",
+            "owner_phone": "+19905550014",
+            "name": "Mindful Yoga Co",
+            "category": "yoga",
+            "description": (
+                "Slow flow + mindfulness in East Austin. Memberships, drop-in "
+                "classes, and quarterly retreats."
+            ),
+            "location": {
+                "address_line1": "1109 E 6th St",
+                "city": "Austin",
+                "state": "TX",
+                "country": "US",
+                "postal_code": "78702",
+                "lat": 30.2641,
+                "lng": -97.7335,
+            },
+            "services": [
+                ("Drop-in Class", "One class, single payment.", 60, 2500, False),
+                ("Private Lesson", "One-on-one with a senior teacher.", 60, 9000, True),
+            ],
+            "ratings": [5, 5, 4, 5, 5],
+            "review_bodies": [
+                "Best slow-flow class I've found in Austin.",
+                "Teacher remembered my name and my injury.",
+                None,
+                "Cozy space, smells like sandalwood.",
+                "Membership pays for itself in a month.",
+            ],
+            "promotion": None,
+            "gift_card": {
+                "denominations_cents": [2500, 5000, 10000],
+                "allow_custom_amount": False,
+                "validity_days": 365,
+            },
+        },
     ]
 
 
@@ -550,6 +786,81 @@ async def reset_seed(db) -> None:
                 )
             )
             await db.execute(delete(Promotion).where(Promotion.id.in_(promo_ids)))
+        # Class artifacts: bookings reference sessions + customer packages +
+        # subscriptions, so they come down first; templates cascade their
+        # schedule rules. Drop everything keyed off the seeded vendors.
+        await db.execute(
+            delete(VendorClassBooking).where(
+                VendorClassBooking.vendor_id.in_(vendor_ids)
+            )
+        )
+        await db.execute(
+            delete(CustomerClassPackage).where(
+                CustomerClassPackage.vendor_id.in_(vendor_ids)
+            )
+        )
+        await db.execute(
+            delete(VendorClassSession).where(
+                VendorClassSession.vendor_id.in_(vendor_ids)
+            )
+        )
+        await db.execute(
+            delete(VendorClassPackage).where(
+                VendorClassPackage.vendor_id.in_(vendor_ids)
+            )
+        )
+        await db.execute(
+            delete(VendorClassTemplate).where(
+                VendorClassTemplate.vendor_id.in_(vendor_ids)
+            )
+        )
+        # Treatment courses: customer wallets reference offerings (RESTRICT)
+        # and bookings reference wallets (SET NULL), so wallets come down
+        # before the offerings.
+        await db.execute(
+            delete(CustomerTreatmentPackage).where(
+                CustomerTreatmentPackage.vendor_id.in_(vendor_ids)
+            )
+        )
+        await db.execute(
+            delete(VendorTreatmentPackage).where(
+                VendorTreatmentPackage.vendor_id.in_(vendor_ids)
+            )
+        )
+        # Wellness programs: credits cascade with the customer program; the
+        # customer programs RESTRICT-reference the offering, so wallets first.
+        await db.execute(
+            delete(CustomerWellnessProgram).where(
+                CustomerWellnessProgram.vendor_id.in_(vendor_ids)
+            )
+        )
+        await db.execute(
+            delete(VendorWellnessProgram).where(
+                VendorWellnessProgram.vendor_id.in_(vendor_ids)
+            )
+        )
+        # Gym check-ins reference subscriptions (SET NULL on sub delete) and
+        # cascade with the vendor — clear them up-front so the wipe is clean.
+        await db.execute(
+            delete(GymCheckIn).where(GymCheckIn.vendor_id.in_(vendor_ids))
+        )
+        # Subscription artifacts come down before bookings because nothing
+        # else FKs into them (cascade handles transactions automatically).
+        sub_ids = list(
+            await db.scalars(
+                select(Subscription.id).where(Subscription.vendor_id.in_(vendor_ids))
+            )
+        )
+        if sub_ids:
+            await db.execute(
+                delete(SubscriptionTransaction).where(
+                    SubscriptionTransaction.subscription_id.in_(sub_ids)
+                )
+            )
+            await db.execute(delete(Subscription).where(Subscription.id.in_(sub_ids)))
+        await db.execute(
+            delete(SubscriptionPlan).where(SubscriptionPlan.vendor_id.in_(vendor_ids))
+        )
         if booking_ids:
             await db.execute(
                 delete(Review).where(Review.booking_id.in_(booking_ids))
@@ -557,6 +868,14 @@ async def reset_seed(db) -> None:
             await db.execute(delete(Booking).where(Booking.id.in_(booking_ids)))
         await db.execute(
             delete(Review).where(Review.vendor_id.in_(vendor_ids))
+        )
+        await db.execute(
+            delete(VendorAmenity).where(VendorAmenity.vendor_id.in_(vendor_ids))
+        )
+        # Staff credentials cascade-delete with staff (ondelete=CASCADE FK),
+        # so we only have to drop the staff rows here.
+        await db.execute(
+            delete(VendorStaff).where(VendorStaff.vendor_id.in_(vendor_ids))
         )
         await db.execute(
             delete(VendorDocument).where(VendorDocument.vendor_id.in_(vendor_ids))
@@ -568,8 +887,79 @@ async def reset_seed(db) -> None:
         await db.execute(delete(Vendor).where(Vendor.id.in_(vendor_ids)))
 
     # Customer-side records
+    # Support tickets/messages may reference any of these users (vendor owners,
+    # customers, or the admin who replies). Tear them down first so the user
+    # delete cascade doesn't trip a FK violation.
+    ticket_ids = list(
+        await db.scalars(
+            select(SupportTicket.id).where(
+                SupportTicket.raised_by_user_id.in_(user_ids)
+            )
+        )
+    )
+    if ticket_ids:
+        await db.execute(
+            delete(SupportTicketMessage).where(
+                SupportTicketMessage.ticket_id.in_(ticket_ids)
+            )
+        )
+        await db.execute(
+            delete(SupportTicket).where(SupportTicket.id.in_(ticket_ids))
+        )
+    # Catch any orphan messages where the author is one of these users.
+    await db.execute(
+        delete(SupportTicketMessage).where(
+            SupportTicketMessage.author_user_id.in_(user_ids)
+        )
+    )
+
+    # Cancellation fees accrued from prior test runs reference these users.
+    await db.execute(
+        delete(CancellationFee).where(CancellationFee.user_id.in_(user_ids))
+    )
+
     await db.execute(delete(Review).where(Review.customer_id.in_(user_ids)))
     await db.execute(delete(Booking).where(Booking.customer_id.in_(user_ids)))
+    # Class bookings + purchased packages RESTRICT the user delete; clear any
+    # not already removed by the per-vendor wipe above.
+    await db.execute(
+        delete(VendorClassBooking).where(
+            VendorClassBooking.customer_id.in_(user_ids)
+        )
+    )
+    await db.execute(
+        delete(CustomerClassPackage).where(
+            CustomerClassPackage.customer_id.in_(user_ids)
+        )
+    )
+    await db.execute(
+        delete(CustomerTreatmentPackage).where(
+            CustomerTreatmentPackage.customer_id.in_(user_ids)
+        )
+    )
+    await db.execute(
+        delete(CustomerWellnessProgram).where(
+            CustomerWellnessProgram.customer_id.in_(user_ids)
+        )
+    )
+    # Gym check-ins RESTRICT the user delete (customer_id).
+    await db.execute(
+        delete(GymCheckIn).where(GymCheckIn.customer_id.in_(user_ids))
+    )
+    cust_sub_ids = list(
+        await db.scalars(
+            select(Subscription.id).where(Subscription.customer_id.in_(user_ids))
+        )
+    )
+    if cust_sub_ids:
+        await db.execute(
+            delete(SubscriptionTransaction).where(
+                SubscriptionTransaction.subscription_id.in_(cust_sub_ids)
+            )
+        )
+        await db.execute(
+            delete(Subscription).where(Subscription.id.in_(cust_sub_ids))
+        )
     await db.execute(
         delete(GiftCard).where(GiftCard.purchaser_user_id.in_(user_ids))
     )
@@ -618,10 +1008,26 @@ async def seed(reset: bool = True) -> None:
             owners[phone] = await get_or_create_user(
                 db, phone=phone, role="vendor_owner", name=name
             )
+        # Pending-approval vendor owners (used by the admin queue block below).
+        pending_owners: dict[str, User] = {}
+        for phone, name in PENDING_VENDOR_OWNERS:
+            pending_owners[phone] = await get_or_create_user(
+                db, phone=phone, role="vendor_owner", name=name
+            )
+        # Extra demo customers — variety of personas for testing the flows.
+        extra_customers: list[User] = []
+        for phone, name in EXTRA_CUSTOMERS:
+            extra_customers.append(
+                await get_or_create_user(
+                    db, phone=phone, role="customer", name=name
+                )
+            )
         await db.commit()
         print(
             f"  admin: {ADMIN_PHONE}  |  demo customer: {DEMO_CUSTOMER_PHONE}"
-            f"  |  {len(reviewers)} reviewers, {len(owners)} owners"
+            f"  |  {len(reviewers)} reviewers, {len(owners)} approved owners, "
+            f"{len(pending_owners)} pending owners, "
+            f"{len(extra_customers)} extra customers"
         )
 
         # 2. Vendors + services + locations + reviews + promotions + gift cards
@@ -905,6 +1311,891 @@ async def seed(reset: bool = True) -> None:
         )
         print(f"  ✓ Lotus Spa gift card: {code} ($100, in demo customer's wallet)")
 
+        # 4b. Pending-approval vendors — full onboarding (region + shop +
+        # KYC docs) but waiting on the admin queue. Validates the admin
+        # /vendors approval flow.
+        print("\nCreating pending-approval vendors…")
+        PENDING_VENDORS_DATA = [
+            {
+                "slug": "sapphire-wellness-seattle",
+                "owner_phone": "+19905550016",
+                "name": "Sapphire Wellness Center",
+                "category": "wellness_center",
+                "description": "Sound baths, herbal consults, breathwork.",
+                "country": "US",
+                "currency": "USD",
+                "location": {
+                    "address_line1": "1500 Western Ave",
+                    "city": "Seattle",
+                    "state": "WA",
+                    "country": "US",
+                    "postal_code": "98101",
+                    "lat": 47.6082,
+                    "lng": -122.3411,
+                },
+            },
+            {
+                "slug": "bay-area-dermatology",
+                "owner_phone": "+19905550017",
+                "name": "Bay Area Dermatology",
+                "category": "dermatology",
+                "description": "Board-certified derm clinic — medical + cosmetic.",
+                "country": "US",
+                "currency": "USD",
+                "location": {
+                    "address_line1": "525 University Ave",
+                    "city": "Palo Alto",
+                    "state": "CA",
+                    "country": "US",
+                    "postal_code": "94301",
+                    "lat": 37.4467,
+                    "lng": -122.1631,
+                },
+            },
+            {
+                "slug": "crossfit-district-denver",
+                "owner_phone": "+19905550018",
+                "name": "CrossFit District",
+                "category": "fitness_studio",
+                "description": "Strength + conditioning for everyday athletes.",
+                "country": "US",
+                "currency": "USD",
+                "location": {
+                    "address_line1": "3401 Larimer St",
+                    "city": "Denver",
+                    "state": "CO",
+                    "country": "US",
+                    "postal_code": "80205",
+                    "lat": 39.7592,
+                    "lng": -104.9778,
+                },
+            },
+            {
+                "slug": "beauty-bar-boston",
+                "owner_phone": "+19905550019",
+                "name": "Beauty Bar Studio",
+                "category": "beauty_clinic",
+                "description": "Brows, lashes, and facials in Back Bay.",
+                "country": "US",
+                "currency": "USD",
+                "location": {
+                    "address_line1": "150 Newbury St",
+                    "city": "Boston",
+                    "state": "MA",
+                    "country": "US",
+                    "postal_code": "02116",
+                    "lat": 42.3504,
+                    "lng": -71.0772,
+                },
+            },
+            {
+                "slug": "sanctuary-spa-portland",
+                "owner_phone": "+19905550020",
+                "name": "Sanctuary Spa",
+                "category": "spa",
+                "description": "Pacific-Northwest stillness, cedar steam.",
+                "country": "US",
+                "currency": "USD",
+                "location": {
+                    "address_line1": "2000 NW Glisan St",
+                    "city": "Portland",
+                    "state": "OR",
+                    "country": "US",
+                    "postal_code": "97209",
+                    "lat": 45.5267,
+                    "lng": -122.6890,
+                },
+            },
+        ]
+        pending_count = 0
+        for pv in PENDING_VENDORS_DATA:
+            owner = pending_owners[pv["owner_phone"]]
+            vendor = Vendor(
+                owner_user_id=owner.id,
+                name=pv["name"],
+                slug=pv["slug"],
+                category=pv["category"],
+                description=pv["description"],
+                contact_email=None,
+                contact_phone=None,
+                status="pending_review",
+                submitted_at=NOW - timedelta(hours=12),
+                reviewed_at=None,
+                reviewed_by=None,
+            )
+            db.add(vendor)
+            await db.flush()
+            # Region (US/USD primary).
+            from app.db.models.vendor_region import VendorRegion
+            region = VendorRegion(
+                vendor_id=vendor.id,
+                country=pv["country"],
+                currency=pv["currency"],
+                is_primary=True,
+            )
+            db.add(region)
+            await db.flush()
+            # Shop with cover image (so the submit gate would have passed).
+            db.add(
+                VendorLocation(
+                    vendor_id=vendor.id,
+                    region_id=region.id,
+                    label="Primary",
+                    address_line1=pv["location"]["address_line1"],
+                    city=pv["location"]["city"],
+                    state=pv["location"]["state"],
+                    country=pv["location"]["country"],
+                    postal_code=pv["location"]["postal_code"],
+                    lat=pv["location"]["lat"],
+                    lng=pv["location"]["lng"],
+                    is_primary=True,
+                    cover_image_url=_UNSPLASH.format(id="1540555700478-4be289fbecef"),
+                )
+            )
+            # All 4 KYC docs uploaded (what the submit gate requires).
+            for doc_type in (
+                "company_registration",
+                "gst_certificate",
+                "pan",
+                "tax_certificate",
+            ):
+                db.add(
+                    VendorDocument(
+                        vendor_id=vendor.id,
+                        doc_type=doc_type,
+                        storage_key=f"seed/{vendor.slug}/{doc_type}.pdf",
+                        file_name=f"{doc_type}.pdf",
+                        mime_type="application/pdf",
+                        size_bytes=12345,
+                        status="uploaded",
+                    )
+                )
+            pending_count += 1
+        await db.commit()
+        print(
+            f"  ✓ {pending_count} pending vendors — visit admin → Vendors "
+            f"to approve / reject"
+        )
+
+        # 5. Subscription plans + customer subscriptions for the three
+        # subscription-flow vendors (gym, fitness_studio, yoga). This is what
+        # lights up the merchant subscription dashboard.
+        print("\nCreating subscription plans + subscribers…")
+
+        SUB_PLAN_BLUEPRINTS = {
+            "asana-yoga-berkeley": [
+                ("Drop-in pack", "monthly", 4900, "4 classes / month\nMat included", True),
+                ("Unlimited", "monthly", 12900, "Unlimited classes\nGuest pass / month\nApp access", False),
+                ("Annual", "yearly", 119900, "Unlimited classes\n2 free workshops / year", False),
+            ],
+            "iron-forge-sf": [
+                ("Basic", "monthly", 4900, "Floor access\nLocker", True),
+                ("Plus", "monthly", 7900, "Floor + group classes + sauna", False),
+                ("Annual", "yearly", 59900, "Everything + 2 free PT sessions", False),
+            ],
+            "movement-fitness-bengaluru": [
+                ("Monthly", "monthly", 200000, "All classes\nNutrition consult", True),
+                ("Annual", "yearly", 1900000, "All classes\nNutrition consult\n4 PT sessions / year", False),
+            ],
+        }
+
+        plans_by_vendor: dict[UUID, list[SubscriptionPlan]] = {}
+        for slug, plans in SUB_PLAN_BLUEPRINTS.items():
+            v = await db.scalar(select(Vendor).where(Vendor.slug == slug))
+            if v is None:
+                continue
+            # Movement Fitness Studio is the Bengaluru vendor — price in INR.
+            currency = "INR" if "bengaluru" in slug else "USD"
+            v_plans: list[SubscriptionPlan] = []
+            for name, period, price_cents, perks, _is_default in plans:
+                p = SubscriptionPlan(
+                    vendor_id=v.id,
+                    name=name,
+                    billing_period=period,
+                    price_amount_cents=price_cents,
+                    price_currency=currency,
+                    perks=perks,
+                    is_active=True,
+                )
+                db.add(p)
+                v_plans.append(p)
+            await db.flush()
+            plans_by_vendor[v.id] = v_plans
+            print(
+                f"  ✓ {v.name:30s} {len(v_plans)} plans ({currency})"
+            )
+
+        # Subscribe a few reviewer personas to those plans so the merchant
+        # dashboard has real numbers + a few "cancel at period end" rows to
+        # demonstrate the lifecycle.
+        sub_personas_by_phone = {
+            phone: reviewer
+            for (phone, _name), reviewer in zip(REVIEWER_PERSONAS, reviewers)
+        }
+        # Pattern: persona 101 → Iron Forge Basic (active)
+        #          persona 102 → Iron Forge Plus (cancel at period end)
+        #          persona 103 → Asana Unlimited (active)
+        #          persona 104 → Movement Monthly (active, INR)
+        SUB_PLAN_ASSIGNMENTS = [
+            ("+19905550101", "iron-forge-sf",            "Basic",       False),
+            ("+19905550102", "iron-forge-sf",            "Plus",        True),
+            ("+19905550103", "asana-yoga-berkeley",      "Unlimited",   False),
+            ("+19905550104", "movement-fitness-bengaluru", "Monthly",   False),
+        ]
+        sub_count = 0
+        for phone, slug, plan_name, will_cancel in SUB_PLAN_ASSIGNMENTS:
+            persona = sub_personas_by_phone.get(phone)
+            if persona is None:
+                continue
+            v = await db.scalar(select(Vendor).where(Vendor.slug == slug))
+            if v is None:
+                continue
+            plan = await db.scalar(
+                select(SubscriptionPlan).where(
+                    SubscriptionPlan.vendor_id == v.id,
+                    SubscriptionPlan.name == plan_name,
+                )
+            )
+            if plan is None:
+                continue
+            started = NOW - timedelta(days=20)
+            period_start = NOW - timedelta(days=20)
+            period_end = (
+                period_start + timedelta(days=365)
+                if plan.billing_period == "yearly"
+                else period_start + timedelta(days=30)
+            )
+            sub = Subscription(
+                customer_id=persona.id,
+                vendor_id=v.id,
+                plan_id=plan.id,
+                started_at=started,
+                current_period_start=period_start,
+                current_period_end=period_end,
+                status="active",
+                auto_renew=not will_cancel,
+                cancel_at_period_end=will_cancel,
+                cancelled_at=NOW - timedelta(days=2) if will_cancel else None,
+            )
+            db.add(sub)
+            await db.flush()
+            db.add(
+                SubscriptionTransaction(
+                    subscription_id=sub.id,
+                    amount_cents=plan.price_amount_cents,
+                    currency=plan.price_currency,
+                    status="succeeded",
+                    period_start=period_start,
+                    period_end=period_end,
+                )
+            )
+            sub_count += 1
+        print(f"  ✓ {sub_count} active subscriptions across the 3 subscription vendors")
+
+        # 5b. Gym/fitness check-ins — backfill the last 7 days for each
+        # subscriber so the merchant Members tab + check-in log have data.
+        print("\nCreating gym check-ins…")
+        import random as _random
+        ci_count = 0
+        gym_subs = list(
+            await db.scalars(
+                select(Subscription).where(
+                    Subscription.vendor_id.in_(
+                        await db.scalars(
+                            select(Vendor.id).where(
+                                Vendor.slug.in_(
+                                    ("iron-forge-sf", "movement-fitness-bengaluru")
+                                )
+                            )
+                        )
+                    ),
+                    Subscription.status == "active",
+                )
+            )
+        )
+        for sub in gym_subs:
+            primary_loc = await db.scalar(
+                select(VendorLocation.id).where(
+                    VendorLocation.vendor_id == sub.vendor_id,
+                    VendorLocation.is_primary.is_(True),
+                )
+            )
+            visits = _random.randint(6, 14)
+            for i in range(visits):
+                # Spread visits across last 7 days at typical gym hours.
+                day_offset = _random.randint(0, 6)
+                hour = _random.choice([6, 7, 12, 17, 18, 19, 20])
+                minute = _random.choice([0, 15, 30, 45])
+                ci_time = (NOW - timedelta(days=day_offset)).replace(
+                    hour=hour, minute=minute, second=0, microsecond=0
+                )
+                db.add(
+                    GymCheckIn(
+                        customer_id=sub.customer_id,
+                        vendor_id=sub.vendor_id,
+                        location_id=primary_loc,
+                        subscription_id=sub.id,
+                        checked_in_at=ci_time,
+                        source=_random.choice(("self", "merchant")),
+                    )
+                )
+                ci_count += 1
+        await db.flush()
+        print(f"  ✓ {ci_count} check-ins across {len(gym_subs)} gym/fitness members")
+
+        # 6. Staff + amenities — concentrate on a handful of vendors so the
+        # public profile renders the "premium" sections richly.
+        print("\nCreating staff + amenities…")
+
+        STAFF_BLUEPRINTS: dict[str, list[dict]] = {
+            "lotus-spa-sf": [
+                {
+                    "name": "Maya Iyer",
+                    "title": "Lead Massage Therapist",
+                    "bio": "12 years across Thai, Swedish, and deep tissue. Trained in Bangkok and SF.",
+                    "years": 12,
+                    "languages": "English, Hindi, Thai",
+                    "photo": "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=400&q=80&auto=format&fit=crop",
+                    "creds": [
+                        ("Certified Massage Therapist", "ABMP"),
+                        ("Thai Massage Diploma", "Wat Pho Massage School"),
+                    ],
+                },
+                {
+                    "name": "James Chen",
+                    "title": "Hot Stone Specialist",
+                    "bio": "Brings calm to every session. Former physical therapist who pivoted to wellness.",
+                    "years": 8,
+                    "languages": "English, Mandarin",
+                    "photo": "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400&q=80&auto=format&fit=crop",
+                    "creds": [
+                        ("Licensed Massage Therapist", "California Massage Therapy Council"),
+                    ],
+                },
+            ],
+            "glow-studio-sf": [
+                {
+                    "name": "Priya Shah",
+                    "title": "Senior Stylist",
+                    "bio": "Specializes in precision cuts and balayage. Trained with Vidal Sassoon.",
+                    "years": 10,
+                    "languages": "English, Gujarati",
+                    "photo": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&q=80&auto=format&fit=crop",
+                    "creds": [
+                        ("Cosmetology License", "CA Board of Barbering and Cosmetology"),
+                        ("Sassoon Advanced Cut", "Vidal Sassoon Academy"),
+                    ],
+                },
+            ],
+            "skin-and-co-sf": [
+                {
+                    "name": "Dr. Anjali Rao",
+                    "title": "Board-Certified Dermatologist",
+                    "bio": "Focus on adult acne, pigmentation, and non-surgical aesthetics. Published in 4 peer-reviewed journals.",
+                    "years": 15,
+                    "languages": "English, Hindi, Telugu",
+                    "photo": "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=400&q=80&auto=format&fit=crop",
+                    "creds": [
+                        ("MD Dermatology", "AIIMS Delhi"),
+                        ("American Board of Dermatology", "ABD"),
+                    ],
+                },
+            ],
+            "iron-forge-sf": [
+                {
+                    "name": "Marco Alvarez",
+                    "title": "Head Coach",
+                    "bio": "Strength + conditioning for runners and former athletes. 200+ clients trained.",
+                    "years": 9,
+                    "languages": "English, Spanish",
+                    "photo": "https://images.unsplash.com/photo-1568602471122-7832951cc4c5?w=400&q=80&auto=format&fit=crop",
+                    "creds": [
+                        ("Certified Personal Trainer", "NASM"),
+                        ("CPR + First Aid", "Red Cross"),
+                    ],
+                },
+            ],
+            "asana-yoga-berkeley": [
+                {
+                    "name": "Leela Krishnan",
+                    "title": "Founder & Lead Teacher",
+                    "bio": "Trained in Mysore Ashtanga, teaching since 2011. Workshops on breath and asana.",
+                    "years": 13,
+                    "languages": "English, Tamil",
+                    "photo": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=400&q=80&auto=format&fit=crop",
+                    "creds": [
+                        ("E-RYT 500", "Yoga Alliance"),
+                    ],
+                },
+            ],
+        }
+
+        AMENITIES_BLUEPRINTS: dict[str, list[str]] = {
+            "lotus-spa-sf": [
+                "wifi", "parking_free", "changing_rooms", "lockers", "showers",
+                "towels_provided", "refreshments", "music", "air_conditioning",
+                "wheelchair_accessible", "organic_products", "contactless_payment",
+                "gift_cards_accepted",
+            ],
+            "glow-studio-sf": [
+                "wifi", "parking_paid", "air_conditioning", "refreshments",
+                "music", "contactless_payment", "card_payment", "gift_cards_accepted",
+            ],
+            "skin-and-co-sf": [
+                "wifi", "parking_paid", "air_conditioning", "wheelchair_accessible",
+                "free_consultation", "contactless_payment", "card_payment",
+            ],
+            "iron-forge-sf": [
+                "wifi", "parking_free", "changing_rooms", "lockers", "showers",
+                "towels_provided", "air_conditioning", "music",
+                "contactless_payment", "card_payment",
+            ],
+            "asana-yoga-berkeley": [
+                "wifi", "parking_free", "changing_rooms", "lockers", "showers",
+                "towels_provided", "child_friendly", "eco_friendly",
+                "contactless_payment", "card_payment",
+            ],
+            "n99-aesthetic-sf": [
+                "wifi", "parking_paid", "air_conditioning",
+                "free_consultation", "contactless_payment", "card_payment",
+            ],
+            "bliss-nail-bar-sf": [
+                "wifi", "air_conditioning", "music", "refreshments",
+                "wheelchair_accessible", "vegan_options",
+                "contactless_payment", "card_payment", "gift_cards_accepted",
+            ],
+            "movement-fitness-bengaluru": [
+                "wifi", "parking_free", "changing_rooms", "lockers", "showers",
+                "air_conditioning", "music", "contactless_payment", "card_payment",
+            ],
+        }
+
+        staff_count = 0
+        for slug, members in STAFF_BLUEPRINTS.items():
+            v = await db.scalar(select(Vendor).where(Vendor.slug == slug))
+            if v is None:
+                continue
+            for idx, m in enumerate(members):
+                s = VendorStaff(
+                    vendor_id=v.id,
+                    name=m["name"],
+                    title=m["title"],
+                    bio=m["bio"],
+                    photo_url=m["photo"],
+                    years_experience=m["years"],
+                    languages=m["languages"],
+                    display_order=idx,
+                    is_active=True,
+                )
+                db.add(s)
+                await db.flush()
+                staff_count += 1
+                for cred_name, cred_issuer in m["creds"]:
+                    db.add(
+                        VendorStaffCredential(
+                            staff_id=s.id,
+                            name=cred_name,
+                            issuer=cred_issuer,
+                        )
+                    )
+        await db.flush()
+
+        amen_count = 0
+        for slug, keys in AMENITIES_BLUEPRINTS.items():
+            v = await db.scalar(select(Vendor).where(Vendor.slug == slug))
+            if v is None:
+                continue
+            for k in keys:
+                db.add(VendorAmenity(vendor_id=v.id, amenity_key=k))
+                amen_count += 1
+        await db.flush()
+        print(
+            f"  ✓ {staff_count} staff members + {amen_count} amenities seeded"
+        )
+
+        # 7. Group classes + credit packages — the yoga/mindfulness flow.
+        # Covers all four class types (yoga_class, meditation, retreat,
+        # corporate) on the yoga vendor so the customer surfaces have variety.
+        print("\nCreating yoga classes + packages…")
+
+        CLASS_TEMPLATES = [
+            {
+                "title": "Vinyasa Flow",
+                "type": "yoga_class",
+                "desc": "Breath-linked flow for all levels. Mats provided.",
+                "cap": 20,
+                "dur": 60,
+                "cost": 1,
+                "schedule": [(0, time(18, 0)), (2, time(18, 0)), (4, time(18, 0))],
+            },
+            {
+                "title": "Morning Meditation",
+                "type": "meditation",
+                "desc": "Guided stillness and breathwork to start the day.",
+                "cap": 30,
+                "dur": 30,
+                "cost": 1,
+                "schedule": [(1, time(7, 0)), (3, time(7, 0))],
+            },
+            {
+                "title": "Weekend Restorative",
+                "type": "yoga_class",
+                "desc": "Slow, prop-supported deep release. No experience needed.",
+                "cap": 15,
+                "dur": 75,
+                "cost": 1,
+                "schedule": [(5, time(9, 0))],
+            },
+            {
+                "title": "Mindful Living Retreat",
+                "type": "retreat",
+                "desc": "Half-day immersion: asana, meditation, and a sattvic lunch.",
+                "cap": 12,
+                "dur": 240,
+                "cost": 4,
+                "schedule": [(6, time(10, 0))],
+            },
+            {
+                "title": "Corporate Wellness (On-site)",
+                "type": "corporate",
+                "desc": "45-minute desk-reset session delivered at your office.",
+                "cap": 25,
+                "dur": 45,
+                "cost": 2,
+                "schedule": [(3, time(12, 0))],
+            },
+        ]
+
+        CLASS_PACKAGES = [
+            {
+                "name": "Intro 5-Pack",
+                "credits": 5,
+                "price": 9000,
+                "validity": 60,
+                "desc": "Five classes to find your rhythm.",
+            },
+            {
+                "name": "Class Pack 10",
+                "credits": 10,
+                "price": 16000,
+                "validity": 90,
+                "desc": "Ten classes — best value for regulars.",
+            },
+        ]
+
+        asana_v = await db.scalar(
+            select(Vendor).where(Vendor.slug == "asana-yoga-berkeley")
+        )
+        class_session_count = 0
+        if asana_v is not None:
+            asana_primary_loc = await db.scalar(
+                select(VendorLocation)
+                .where(VendorLocation.vendor_id == asana_v.id)
+                .limit(1)
+            )
+            leela = await db.scalar(
+                select(VendorStaff).where(
+                    VendorStaff.vendor_id == asana_v.id,
+                    VendorStaff.name == "Leela Krishnan",
+                )
+            )
+            for spec in CLASS_TEMPLATES:
+                tmpl = VendorClassTemplate(
+                    vendor_id=asana_v.id,
+                    location_id=asana_primary_loc.id if asana_primary_loc else None,
+                    instructor_staff_id=leela.id if leela else None,
+                    title=spec["title"],
+                    description=spec["desc"],
+                    class_type=spec["type"],
+                    capacity=spec["cap"],
+                    duration_minutes=spec["dur"],
+                    credit_cost=spec["cost"],
+                    membership_eligible=True,
+                    is_active=True,
+                )
+                db.add(tmpl)
+                await db.flush()
+                for dow, start in spec["schedule"]:
+                    db.add(
+                        VendorClassScheduleRule(
+                            template_id=tmpl.id,
+                            day_of_week=dow,
+                            start_time=start,
+                        )
+                    )
+                await db.flush()
+                created = await class_svc.generate_sessions(
+                    db, template=tmpl, weeks_ahead=4
+                )
+                class_session_count += len(created)
+
+            for spec in CLASS_PACKAGES:
+                db.add(
+                    VendorClassPackage(
+                        vendor_id=asana_v.id,
+                        name=spec["name"],
+                        description=spec["desc"],
+                        credit_count=spec["credits"],
+                        price_amount_cents=spec["price"],
+                        price_currency="USD",
+                        validity_days=spec["validity"],
+                        is_active=True,
+                    )
+                )
+            await db.flush()
+            print(
+                f"  ✓ {len(CLASS_TEMPLATES)} class templates, "
+                f"{class_session_count} sessions, "
+                f"{len(CLASS_PACKAGES)} credit packages (Asana Yoga)"
+            )
+
+        # 8. Treatment packages — prepaid courses for dermatology/skin vendors.
+        # Each package is N sessions of one specific service.
+        print("\nCreating treatment packages…")
+        TREATMENT_PACKAGES = {
+            # slug -> list of (service_name, package_name, sessions, price_cents, validity)
+            "skin-and-co-sf": [
+                ("Acne Treatment", "Acne Clear — 6 sessions", 6, 90000, 180),
+                ("Laser Hair Removal", "Laser Course — 8 sessions", 8, 150000, 365),
+            ],
+            "aesthetics-clinic-mumbai": [
+                ("Anti-Aging Facial", "Glow Course — 5 facials", 5, 50000, 180),
+            ],
+        }
+        tpkg_count = 0
+        for slug, specs in TREATMENT_PACKAGES.items():
+            v = await db.scalar(select(Vendor).where(Vendor.slug == slug))
+            if v is None:
+                continue
+            for svc_name, pkg_name, sessions, price, validity in specs:
+                svc = await db.scalar(
+                    select(Service).where(
+                        Service.vendor_id == v.id, Service.name == svc_name
+                    )
+                )
+                if svc is None:
+                    continue
+                db.add(
+                    VendorTreatmentPackage(
+                        vendor_id=v.id,
+                        service_id=svc.id,
+                        name=pkg_name,
+                        description=f"Prepaid course of {sessions} {svc_name} sessions.",
+                        session_count=sessions,
+                        price_amount_cents=price,
+                        price_currency=svc.price_currency,
+                        validity_days=validity,
+                        is_active=True,
+                    )
+                )
+                tpkg_count += 1
+        await db.flush()
+        print(f"  ✓ {tpkg_count} treatment packages (Skin & Co + Mumbai clinic)")
+
+        # 9. Wellness programs — multi-service bundles for spa vendors.
+        # Each program lists (service_name, quantity) tuples.
+        print("\nCreating wellness programs…")
+        WELLNESS_PROGRAMS = {
+            "lotus-spa-sf": [
+                {
+                    "name": "Reset & Restore",
+                    "desc": "A month-long unwind: massages + a custom facial.",
+                    "price": 35000,
+                    "validity": 60,
+                    "items": [
+                        ("Swedish Massage", 2),
+                        ("Deep Tissue Massage", 1),
+                        ("Signature Facial", 1),
+                    ],
+                },
+                {
+                    "name": "Holistic Detox",
+                    "desc": "Intensive deep-tissue work plus a hot-stone finisher.",
+                    "price": 45000,
+                    "validity": 90,
+                    "items": [
+                        ("Deep Tissue Massage", 3),
+                        ("Hot Stone Massage", 1),
+                    ],
+                },
+            ],
+        }
+        wprog_count = 0
+        witem_count = 0
+        for slug, programs in WELLNESS_PROGRAMS.items():
+            v = await db.scalar(select(Vendor).where(Vendor.slug == slug))
+            if v is None:
+                continue
+            services_by_name = {
+                s.name: s
+                for s in await db.scalars(
+                    select(Service).where(Service.vendor_id == v.id)
+                )
+            }
+            for spec in programs:
+                prog = VendorWellnessProgram(
+                    vendor_id=v.id,
+                    name=spec["name"],
+                    description=spec["desc"],
+                    price_amount_cents=spec["price"],
+                    price_currency="USD",
+                    validity_days=spec["validity"],
+                    is_active=True,
+                )
+                db.add(prog)
+                await db.flush()
+                wprog_count += 1
+                for pos, (svc_name, qty) in enumerate(spec["items"]):
+                    svc = services_by_name.get(svc_name)
+                    if svc is None:
+                        continue
+                    db.add(
+                        VendorWellnessProgramItem(
+                            program_id=prog.id,
+                            service_id=svc.id,
+                            quantity=qty,
+                            position=pos,
+                        )
+                    )
+                    witem_count += 1
+        await db.flush()
+        print(
+            f"  ✓ {wprog_count} wellness programs across {witem_count} services "
+            f"(Lotus Spa)"
+        )
+
+        # 10. Extra customer activity — sprinkle subscriptions, packages,
+        # programs, and bookings across the extra customers so each flow has
+        # a body to validate against. Most stay empty (good for empty-state
+        # testing).
+        print("\nSpreading extra-customer activity…")
+        from app.services import subscription as sub_svc_inline
+        from app.services import treatment as treatment_svc_inline
+        from app.services import wellness_program as wp_svc_inline
+
+        extra_activity_count = 0
+
+        # Helper to get a vendor by slug.
+        async def _vendor_by_slug(slug):
+            return await db.scalar(
+                select(Vendor).where(Vendor.slug == slug)
+            )
+
+        # 3 customers subscribe (one each to the three subscription vendors).
+        sub_assignments = [
+            ("Jenna Park", "asana-yoga-berkeley", "Unlimited"),
+            ("Marcus Lee", "iron-forge-sf", "Plus"),
+            ("Lena Ivanov", "movement-fitness-bengaluru", "Monthly"),
+        ]
+        for cust_name, slug, plan_name in sub_assignments:
+            cust = next(
+                (c for c in extra_customers if c.full_name == cust_name), None
+            )
+            v = await _vendor_by_slug(slug)
+            if not cust or not v:
+                continue
+            plan = await db.scalar(
+                select(SubscriptionPlan).where(
+                    SubscriptionPlan.vendor_id == v.id,
+                    SubscriptionPlan.name == plan_name,
+                )
+            )
+            if plan:
+                try:
+                    await sub_svc_inline.subscribe(
+                        db, customer_id=cust.id, plan_id=plan.id
+                    )
+                    extra_activity_count += 1
+                except sub_svc_inline.SubscriptionError:
+                    pass
+
+        # 2 customers buy a treatment course at Skin & Co.
+        skin = await _vendor_by_slug("skin-and-co-sf")
+        if skin:
+            acne_pkg = await db.scalar(
+                select(VendorTreatmentPackage).where(
+                    VendorTreatmentPackage.vendor_id == skin.id,
+                    VendorTreatmentPackage.name.like("Acne Clear%"),
+                )
+            )
+            if acne_pkg:
+                for cust_name in ("Sofia Reyes", "Ravi Patel"):
+                    cust = next(
+                        (c for c in extra_customers if c.full_name == cust_name),
+                        None,
+                    )
+                    if cust:
+                        await treatment_svc_inline.purchase_package(
+                            db, customer_id=cust.id, package=acne_pkg
+                        )
+                        extra_activity_count += 1
+
+        # 1 customer buys a wellness program at Lotus Spa.
+        lotus = await _vendor_by_slug("lotus-spa-sf")
+        if lotus:
+            reset_prog = await db.scalar(
+                select(VendorWellnessProgram).where(
+                    VendorWellnessProgram.vendor_id == lotus.id,
+                    VendorWellnessProgram.name == "Reset & Restore",
+                )
+            )
+            cust = next(
+                (c for c in extra_customers if c.full_name == "Marco Bianchi"),
+                None,
+            )
+            if reset_prog and cust:
+                await wp_svc_inline.purchase_program(
+                    db, customer_id=cust.id, program=reset_prog
+                )
+                extra_activity_count += 1
+
+        # 2 past completed bookings at booking-flow vendors so the "Past
+        # bookings" view + ratings_avg both have data for these customers.
+        booking_assignments = [
+            ("Yuki Tanaka", "glow-studio-sf", 28),
+            ("Diego Morales", "bliss-nail-bar-sf", 14),
+        ]
+        for cust_name, slug, days_ago in booking_assignments:
+            cust = next(
+                (c for c in extra_customers if c.full_name == cust_name), None
+            )
+            v = await _vendor_by_slug(slug)
+            if not cust or not v:
+                continue
+            svc = await db.scalar(
+                select(Service).where(Service.vendor_id == v.id).limit(1)
+            )
+            loc = await db.scalar(
+                select(VendorLocation).where(
+                    VendorLocation.vendor_id == v.id,
+                    VendorLocation.is_primary.is_(True),
+                )
+            )
+            if svc and loc:
+                starts = NOW - timedelta(days=days_ago, hours=3)
+                db.add(
+                    Booking(
+                        customer_id=cust.id,
+                        vendor_id=v.id,
+                        service_id=svc.id,
+                        location_id=loc.id,
+                        starts_at=starts,
+                        ends_at=starts + timedelta(minutes=svc.duration_minutes),
+                        status="completed",
+                        subtotal_amount_cents=svc.price_amount_cents,
+                        discount_amount_cents=0,
+                        total_amount_cents=svc.price_amount_cents,
+                        currency=svc.price_currency,
+                    )
+                )
+                extra_activity_count += 1
+
+        await db.flush()
+        print(
+            f"  ✓ {extra_activity_count} activity rows across {len(extra_customers)} "
+            f"extra customers (rest left empty for empty-state testing)"
+        )
+
         await db.commit()
 
         # 5. Reindex search
@@ -928,12 +2219,23 @@ async def seed(reset: bool = True) -> None:
         f"  Demo customer (mobile login):   {DEMO_CUSTOMER_PHONE}\n"
         f"  Admin (web /admin login):       {ADMIN_PHONE}\n"
         f"  Reviewer personas:              +19905550101 … +19905550105\n"
-        f"  Vendor owners (merchant login): +19905550001 … +19905550010\n"
+        f"  Extra customers (variety):      +19905550110 … +19905550121\n"
+        f"  Approved vendor owners:         +19905550001 … +19905550014\n"
+        f"  Pending-approval vendor owners: +19905550016 … +19905550020\n"
         f"\n"
         f"  • OTPs print in the uvicorn terminal — copy them from there.\n"
-        f"  • Pre-baked content: 10 approved vendors, ~35 services, ~25 reviews,\n"
-        f"    4 promotions, 4 gift card offerings, 1 sample gift card.\n"
+        f"  • Pre-baked content: 14 approved + 5 pending vendors (19 total),\n"
+        f"    ~50 services, ~35 reviews, ~10 promotions, ~5 gift card\n"
+        f"    offerings, 1 sample gift card, 8 subscription plans, 7 active\n"
+        f"    subscriptions, treatment courses, wellness programs, etc.\n"
+        f"  • Pending vendors: sign in as admin → /vendors to approve/reject.\n"
         f"  • The demo customer has 1 past reviewed booking, 1 reviewable, 1 upcoming.\n"
+        f"  • Subscription-flow vendors (sign in as merchant for /plans + /dashboard):\n"
+        f"      Asana Yoga (yoga)              owner +19905550005\n"
+        f"      Iron Forge Gym (gym)           owner +19905550006\n"
+        f"      Movement Fitness Studio        owner +19905550010 (INR)\n"
+        f"  • Asana Yoga also has group classes (yoga/meditation/retreat/\n"
+        f"    corporate) with auto-generated sessions + 2 credit packages.\n"
     )
 
 

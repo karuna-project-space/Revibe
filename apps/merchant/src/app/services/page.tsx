@@ -66,9 +66,9 @@ export default function ServicesPage() {
       )}
 
       <div className="mt-8 space-y-3">
-        {isLoading && <p className="text-neutral-400">Loading…</p>}
+        {isLoading && <p className="text-cream-muted">Loading…</p>}
         {!isLoading && services && services.length === 0 && (
-          <p className="text-neutral-400">
+          <p className="text-cream-muted">
             No services yet. Add your first to start taking bookings.
           </p>
         )}
@@ -118,7 +118,7 @@ function CreateForm({
     Number(priceDollars) >= 0;
 
   return (
-    <section className="mt-6 rounded-3xl border border-neutral-800 bg-bg-surface p-8">
+    <section className="mt-6 rounded-3xl border border-bg-muted bg-bg-surface p-8">
       <h3 className="text-base font-semibold tracking-tight">New service</h3>
 
       <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -187,7 +187,7 @@ function CreateForm({
         />
       </Field>
 
-      <label className="mt-4 flex items-start gap-2 text-sm text-neutral-300">
+      <label className="mt-4 flex items-start gap-2 text-sm text-cream-muted">
         <input
           type="checkbox"
           className="mt-1"
@@ -196,7 +196,7 @@ function CreateForm({
         />
         <span>
           <strong className="text-text">Requires consultation</strong>{' '}
-          <span className="text-neutral-400">
+          <span className="text-cream-muted">
             — clinical/aesthetic procedures (Botox, lasers, peels). Customers
             are told they&apos;ll need a separate consultation visit first.
           </span>
@@ -234,7 +234,7 @@ function ServiceRow({
   const price = `${(service.price_amount_cents / 100).toFixed(2)} ${service.price_currency}`;
 
   return (
-    <div className="rounded-2xl border border-neutral-800 bg-bg-surface p-5">
+    <div className="rounded-2xl border border-bg-muted bg-bg-surface p-5">
       <div className="flex items-start justify-between gap-4">
         <div className="flex-1">
           <div className="flex items-center gap-2">
@@ -245,22 +245,22 @@ function ServiceRow({
               </span>
             )}
             {!service.is_active && (
-              <span className="rounded-full border border-neutral-700 bg-neutral-900 px-2 py-0.5 text-xs text-neutral-400">
+              <span className="rounded-full border border-bg-muted bg-bg-elevated px-2 py-0.5 text-xs text-cream-muted">
                 Inactive
               </span>
             )}
           </div>
-          <p className="mt-1 text-sm text-neutral-400">
+          <p className="mt-1 text-sm text-cream-muted">
             {service.duration_minutes} min · {price}
           </p>
           {service.description && (
-            <p className="mt-2 text-sm text-neutral-400">{service.description}</p>
+            <p className="mt-2 text-sm text-cream-muted">{service.description}</p>
           )}
         </div>
         <button
           onClick={() => toggleActive.mutate()}
           disabled={toggleActive.isPending}
-          className="rounded-xl border border-neutral-700 px-3 py-1.5 text-xs text-neutral-300 hover:bg-neutral-900"
+          className="rounded-xl border border-bg-muted px-3 py-1.5 text-xs text-cream-muted hover:bg-bg-elevated"
         >
           {service.is_active ? 'Deactivate' : 'Activate'}
         </button>
@@ -272,7 +272,7 @@ function ServiceRow({
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="text-xs uppercase tracking-widest text-neutral-400">{label}</span>
+      <span className="text-xs uppercase tracking-widest text-cream-muted">{label}</span>
       <div className="mt-1">{children}</div>
     </label>
   );

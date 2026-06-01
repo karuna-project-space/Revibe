@@ -14,6 +14,26 @@ export type VendorCategory =
   | 'dermatology'
   | 'cosmetology';
 
+export type CommerceFlow = 'booking' | 'subscription';
+
+// Mirrors the backend `app/schemas/vendor.py::CATEGORY_FLOW`. Keep in sync.
+const CATEGORY_FLOW: Record<VendorCategory, CommerceFlow> = {
+  salon: 'booking',
+  spa: 'booking',
+  nail_bar: 'booking',
+  beauty_clinic: 'booking',
+  dermatology: 'booking',
+  cosmetology: 'booking',
+  wellness_center: 'booking',
+  gym: 'subscription',
+  fitness_studio: 'subscription',
+  yoga: 'subscription',
+};
+
+export function flowForCategory(c: VendorCategory): CommerceFlow {
+  return CATEGORY_FLOW[c] ?? 'booking';
+}
+
 export type VendorStatus = 'draft' | 'pending_review' | 'approved' | 'rejected' | 'suspended';
 
 export type DocType =

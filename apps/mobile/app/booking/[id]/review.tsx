@@ -78,7 +78,7 @@ export default function ReviewScreen() {
           value={body}
           onChangeText={setBody}
           placeholder="Anything you'd want a friend to know? (optional)"
-          placeholderTextColor="#737373"
+          placeholderTextColor="#647a93"
           multiline
           className="mt-10 min-h-[120px] rounded-2xl bg-bg-surface p-4 text-text"
           maxLength={2000}
@@ -97,7 +97,7 @@ export default function ReviewScreen() {
           }`}
         >
           {mutation.isPending ? (
-            <ActivityIndicator color="#0a0a0a" />
+            <ActivityIndicator color="#070f1a" />
           ) : (
             <Text className="text-center font-display text-base text-bg">
               Submit review

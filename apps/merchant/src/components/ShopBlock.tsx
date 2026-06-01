@@ -43,7 +43,7 @@ export function RegionShopBlock({
   const done = locations.length > 0 && locations.some((s) => !!s.cover_image_url);
 
   return (
-    <section className="rounded-3xl border border-neutral-800 bg-bg-elevated/40 p-6">
+    <section className="rounded-3xl border border-bg-muted bg-bg-elevated/40 p-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <span className="text-2xl">{country?.flag ?? '🏳️'}</span>
@@ -130,7 +130,7 @@ export function NewShopForm({
     data.lng !== 0;
 
   return (
-    <div className="rounded-2xl border border-neutral-800 bg-bg-surface p-5">
+    <div className="rounded-2xl border border-bg-muted bg-bg-surface p-5">
       <h4 className="text-sm font-medium text-cream">Add a shop</h4>
       <p className="mt-1 text-xs text-cream-dim">
         Country is locked to {region.country}. Find lat/lng by right-clicking
@@ -238,7 +238,7 @@ export function NewShopForm({
         {onCancel && (
           <button
             onClick={onCancel}
-            className="rounded-2xl border border-neutral-800 px-5 py-2.5 text-sm text-cream-muted"
+            className="rounded-2xl border border-bg-muted px-5 py-2.5 text-sm text-cream-muted"
           >
             Cancel
           </button>
@@ -307,7 +307,7 @@ export function ShopCard({
 
       {/* Cover */}
       <div className="mt-5 flex flex-wrap items-start gap-4">
-        <div className="h-24 w-32 overflow-hidden rounded-xl border border-neutral-800 bg-bg-elevated">
+        <div className="h-24 w-32 overflow-hidden rounded-xl border border-bg-muted bg-bg-elevated">
           {location.cover_image_url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -322,7 +322,7 @@ export function ShopCard({
           )}
         </div>
         <div className="flex-1">
-          <label className="cursor-pointer rounded-xl border border-neutral-700 px-3 py-1.5 text-sm hover:bg-neutral-900">
+          <label className="cursor-pointer rounded-xl border border-bg-muted px-3 py-1.5 text-sm hover:bg-bg-elevated">
             {location.cover_image_url ? 'Replace cover' : 'Upload cover'}
             <input
               type="file"
@@ -350,7 +350,7 @@ export function ShopCard({
           <p className="text-[11px] uppercase tracking-widest text-cream-dim">
             Gallery ({location.gallery.length}/12)
           </p>
-          <label className="cursor-pointer rounded-full border border-neutral-700 px-3 py-1 text-xs text-cream-muted hover:bg-neutral-900">
+          <label className="cursor-pointer rounded-full border border-bg-muted px-3 py-1 text-xs text-cream-muted hover:bg-bg-elevated">
             + Add photo
             <input
               type="file"
@@ -367,7 +367,7 @@ export function ShopCard({
         {location.gallery.length === 0 ? (
           <p
             className="mt-2 text-xs text-cream-dim"
-            style={{ fontFamily: 'var(--font-fraunces)', fontStyle: 'italic' }}
+            style={{ fontFamily: 'var(--font-inter)', fontStyle: 'italic' }}
           >
             No gallery photos yet — a few really helps.
           </p>
@@ -376,7 +376,7 @@ export function ShopCard({
             {location.gallery.map((img) => (
               <div
                 key={img.id}
-                className="group relative aspect-square overflow-hidden rounded-lg border border-neutral-800"
+                className="group relative aspect-square overflow-hidden rounded-lg border border-bg-muted"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -411,7 +411,7 @@ function FieldLabel({
 }) {
   return (
     <label className="mb-4 block">
-      <span className="text-xs uppercase tracking-widest text-neutral-400">
+      <span className="text-xs uppercase tracking-widest text-cream-muted">
         {label}
       </span>
       <div className="mt-1">{children}</div>

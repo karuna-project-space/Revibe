@@ -19,6 +19,30 @@ VendorCategory = Literal[
 
 VendorStatus = Literal["draft", "pending_review", "approved", "rejected", "suspended"]
 
+CommerceFlow = Literal["booking", "subscription"]
+
+# Drives whether the merchant onboarding gate requires services-with-prices or
+# at least one subscription plan, and which CTA the customer surface leads
+# with. Vendors can still carry the *other* flow's data (a gym can have
+# bookings for PT sessions; a salon can publish a single-perk membership);
+# this map controls primacy, not exclusivity.
+CATEGORY_FLOW: dict[str, CommerceFlow] = {
+    "salon": "booking",
+    "spa": "booking",
+    "nail_bar": "booking",
+    "beauty_clinic": "booking",
+    "dermatology": "booking",
+    "cosmetology": "booking",
+    "wellness_center": "booking",
+    "gym": "subscription",
+    "fitness_studio": "subscription",
+    "yoga": "subscription",
+}
+
+
+def flow_for_category(category: str) -> CommerceFlow:
+    return CATEGORY_FLOW.get(category, "booking")
+
 DocType = Literal[
     # Mandatory KYC for merchant approval
     "company_registration",

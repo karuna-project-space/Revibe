@@ -84,6 +84,12 @@ async def cancel_booking_by_customer(
         )
 
     will_charge, fee_cents, fee_currency, _ = await quote_cancellation(db, booking)
+    # Prepaid bookings (treatment course OR wellness program) don't carry a
+    # late-fee — the session/credit is just restored to the wallet.
+    is_package = (
+        booking.treatment_package_id is not None
+        or booking.wellness_program_credit_id is not None
+    )
 
     booking.status = "cancelled"
     booking.cancelled_at = datetime.now(UTC)
@@ -91,7 +97,9 @@ async def cancel_booking_by_customer(
     booking.cancellation_reason = reason
 
     fee: CancellationFee | None = None
-    if will_charge and fee_cents > 0:
+    # Prepaid course bookings carry no money, so no late fee — instead the
+    # session is returned to the customer's wallet.
+    if not is_package and will_charge and fee_cents > 0:
         fee = CancellationFee(
             user_id=customer_id,
             source_booking_id=booking.id,
@@ -100,6 +108,18 @@ async def cancel_booking_by_customer(
             status="pending",
         )
         db.add(fee)
+    if is_package and booking.treatment_package_id is not None:
+        from app.services import treatment as treatment_svc
+
+        await treatment_svc.restore_session(
+            db, wallet_id=booking.treatment_package_id
+        )
+    if booking.wellness_program_credit_id is not None:
+        from app.services import wellness_program as wp_svc
+
+        await wp_svc.restore_credit(
+            db, credit_id=booking.wellness_program_credit_id
+        )
     await db.flush()
     return booking, fee
 
@@ -119,6 +139,18 @@ async def cancel_booking_by_vendor(
     booking.cancelled_at = datetime.now(UTC)
     booking.cancelled_by = actor_role
     booking.cancellation_reason = reason
+    if booking.treatment_package_id is not None:
+        from app.services import treatment as treatment_svc
+
+        await treatment_svc.restore_session(
+            db, wallet_id=booking.treatment_package_id
+        )
+    if booking.wellness_program_credit_id is not None:
+        from app.services import wellness_program as wp_svc
+
+        await wp_svc.restore_credit(
+            db, credit_id=booking.wellness_program_credit_id
+        )
     await db.flush()
     return booking
 

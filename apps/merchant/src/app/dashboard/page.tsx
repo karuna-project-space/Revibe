@@ -20,9 +20,15 @@ import {
 } from '@/lib/booking';
 import { listMyHours, DAY_LABELS, formatTimeHm } from '@/lib/hours';
 import { listMyServices } from '@/lib/service';
+import {
+  BILLING_LABEL,
+  getMySubscriptionStats,
+  listMyPlans,
+  listMySubscribers,
+} from '@/lib/subscription';
 import { listMyTickets } from '@/lib/support';
 import { useActiveRegion } from '@/lib/use-active-region';
-import { getMyVendor } from '@/lib/vendor';
+import { flowForCategory, getMyVendor } from '@/lib/vendor';
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -79,10 +85,30 @@ export default function DashboardPage() {
     enabled: vendor?.status === 'approved',
   });
 
+  const flow = vendor ? flowForCategory(vendor.category) : 'booking';
+
   const { data: services } = useQuery({
     queryKey: ['services', 'me'],
     queryFn: listMyServices,
     enabled: vendor?.status === 'approved',
+  });
+
+  const { data: subStats } = useQuery({
+    queryKey: ['sub-stats'],
+    queryFn: getMySubscriptionStats,
+    enabled: vendor?.status === 'approved' && flow === 'subscription',
+  });
+
+  const { data: subscribers } = useQuery({
+    queryKey: ['subscribers'],
+    queryFn: listMySubscribers,
+    enabled: vendor?.status === 'approved' && flow === 'subscription',
+  });
+
+  const { data: plans } = useQuery({
+    queryKey: ['plans', 'me'],
+    queryFn: listMyPlans,
+    enabled: vendor?.status === 'approved' && flow === 'subscription',
   });
 
   const { data: hours } = useQuery({
@@ -152,27 +178,53 @@ export default function DashboardPage() {
           }
           href="/hours"
         />
-        <Stat
-          label="Upcoming"
-          value={upcoming?.length ?? '—'}
-          href="/bookings"
-        />
-        <RatingStat
-          ratingAvg={stats?.rating_avg ?? null}
-          ratingCount={stats?.rating_count ?? 0}
-        />
-        <CancellationStat
-          rate={stats?.cancellation_rate ?? 0}
-          cancelled={stats?.cancelled_count ?? 0}
-          total={stats?.total_bookings ?? 0}
-        />
-        <Stat label="Live services" value={activeServices} href="/services" />
-        <Stat
-          label="Open tickets"
-          value={openTickets}
-          href="/support"
-          accent={openTickets > 0}
-        />
+        {flow === 'subscription' ? (
+          <>
+            <Stat
+              label="Active subscribers"
+              value={subStats?.active_count ?? '—'}
+              href="/plans"
+              accent={(subStats?.active_count ?? 0) > 0}
+            />
+            <MrrStat mrr={subStats?.mrr_cents_by_currency ?? {}} />
+            <Stat
+              label="New (30d)"
+              value={subStats?.new_in_30d ?? '—'}
+              href="/plans"
+            />
+            <Stat
+              label="Cancellations (30d)"
+              value={subStats?.cancelled_in_30d ?? '—'}
+              href="/plans"
+              accent={(subStats?.cancelled_in_30d ?? 0) > 0}
+            />
+            <Stat label="Live plans" value={subStats?.plans_active ?? '—'} href="/plans" />
+          </>
+        ) : (
+          <>
+            <Stat
+              label="Upcoming"
+              value={upcoming?.length ?? '—'}
+              href="/bookings"
+            />
+            <RatingStat
+              ratingAvg={stats?.rating_avg ?? null}
+              ratingCount={stats?.rating_count ?? 0}
+            />
+            <CancellationStat
+              rate={stats?.cancellation_rate ?? 0}
+              cancelled={stats?.cancelled_count ?? 0}
+              total={stats?.total_bookings ?? 0}
+            />
+            <Stat label="Live services" value={activeServices} href="/services" />
+            <Stat
+              label="Open tickets"
+              value={openTickets}
+              href="/support"
+              accent={openTickets > 0}
+            />
+          </>
+        )}
       </div>
 
       {stats && stats.total_bookings > 0 && (
@@ -185,16 +237,69 @@ export default function DashboardPage() {
       )}
 
       <section className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <Card title="Next booking" href="/bookings" cta="See all">
-          {nextBooking ? (
-            <BookingPreview booking={nextBooking} />
-          ) : (
-            <EmptyState
-              text="No upcoming bookings yet."
-              hint="When customers book, they'll show up here."
-            />
-          )}
-        </Card>
+        {flow === 'subscription' ? (
+          <Card title="Recent subscribers" href="/plans" cta="Manage plans">
+            {!subscribers || subscribers.length === 0 ? (
+              <EmptyState
+                text="No subscribers yet."
+                hint="Publish a plan and customers can subscribe from the app."
+              />
+            ) : (
+              <ul className="space-y-3">
+                {subscribers.slice(0, 5).map((s) => {
+                  const plan = plans?.find((p) => p.id === s.plan_id);
+                  const cancelling = s.cancel_at_period_end;
+                  return (
+                    <li
+                      key={s.id}
+                      className="flex items-center justify-between gap-3 border-b border-bg-muted pb-3 last:border-b-0 last:pb-0"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <p
+                          className="text-sm text-cream"
+                          style={{ fontFamily: 'var(--font-inter)' }}
+                        >
+                          {plan?.name ?? 'Plan'}
+                        </p>
+                        <p className="text-xs text-cream-dim">
+                          {cancelling
+                            ? `Ends ${new Date(s.current_period_end).toLocaleDateString()}`
+                            : `Renews ${new Date(s.current_period_end).toLocaleDateString()}`}
+                        </p>
+                      </div>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[10px] uppercase tracking-widest ${
+                          s.status === 'expired'
+                            ? 'border border-bg-muted text-cream-dim'
+                            : cancelling
+                              ? 'border border-amber-500/40 text-amber-300'
+                              : 'border border-emerald-500/40 text-emerald-300'
+                        }`}
+                      >
+                        {s.status === 'expired'
+                          ? 'Ended'
+                          : cancelling
+                            ? 'Ending'
+                            : 'Active'}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </Card>
+        ) : (
+          <Card title="Next booking" href="/bookings" cta="See all">
+            {nextBooking ? (
+              <BookingPreview booking={nextBooking} />
+            ) : (
+              <EmptyState
+                text="No upcoming bookings yet."
+                hint="When customers book, they'll show up here."
+              />
+            )}
+          </Card>
+        )}
 
         <Card title="Recent reviews" href="/reviews" cta="See all">
           {!reviews || reviews.length === 0 ? (
@@ -205,7 +310,7 @@ export default function DashboardPage() {
           ) : (
             <ul className="space-y-3">
               {reviews.slice(0, 3).map((r) => (
-                <li key={r.id} className="border-b border-neutral-800 pb-3 last:border-b-0 last:pb-0">
+                <li key={r.id} className="border-b border-bg-muted pb-3 last:border-b-0 last:pb-0">
                   <div className="flex items-center gap-2">
                     <StarRow rating={r.rating} />
                     <span className="text-xs text-cream-dim">
@@ -215,7 +320,7 @@ export default function DashboardPage() {
                   {r.body && (
                     <p
                       className="mt-2 line-clamp-2 text-sm leading-5 text-cream-muted"
-                      style={{ fontFamily: 'var(--font-fraunces)' }}
+                      style={{ fontFamily: 'var(--font-inter)' }}
                     >
                       “{r.body}”
                     </p>
@@ -230,7 +335,7 @@ export default function DashboardPage() {
       <section className="mt-10">
         <Card title="This week" href="/hours" cta="Edit hours">
           {hours ? (
-            <ul className="mt-2 divide-y divide-neutral-800">
+            <ul className="mt-2 divide-y divide-bg-muted">
               {hours.map((h) => (
                 <li
                   key={h.day_of_week}
@@ -276,7 +381,7 @@ function Stat({
       className={`rounded-3xl border p-6 transition hover:border-accent/50 ${
         accent
           ? 'border-accent/40 bg-accent/5'
-          : 'border-neutral-800 bg-bg-surface'
+          : 'border-bg-muted bg-bg-surface'
       }`}
     >
       <p className="text-[10px] uppercase tracking-widest text-cream-dim">
@@ -284,7 +389,7 @@ function Stat({
       </p>
       <p
         className="mt-3 h2-display text-[28px] leading-[32px]"
-        style={{ fontFamily: 'var(--font-fraunces)' }}
+        style={{ fontFamily: 'var(--font-inter)' }}
       >
         {value}
       </p>
@@ -304,7 +409,7 @@ function Card({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-3xl border border-neutral-800 bg-bg-surface p-7">
+    <div className="rounded-3xl border border-bg-muted bg-bg-surface p-7">
       <div className="flex items-center justify-between">
         <h2 className="text-base font-semibold tracking-tight text-cream">
           {title}
@@ -335,7 +440,7 @@ function BookingPreview({
     <div>
       <p
         className="text-xl text-cream"
-        style={{ fontFamily: 'var(--font-fraunces)' }}
+        style={{ fontFamily: 'var(--font-inter)' }}
       >
         {booking.service_name}
       </p>
@@ -364,12 +469,42 @@ function EmptyState({ text, hint }: { text: string; hint: string }) {
     <div>
       <p
         className="text-base text-cream-dim"
-        style={{ fontFamily: 'var(--font-fraunces)', fontStyle: 'italic' }}
+        style={{ fontFamily: 'var(--font-inter)', fontStyle: 'italic' }}
       >
         {text}
       </p>
       <p className="mt-2 text-xs text-cream-dim">{hint}</p>
     </div>
+  );
+}
+
+function MrrStat({ mrr }: { mrr: Record<string, number> }) {
+  const entries = Object.entries(mrr).filter(([, v]) => v > 0);
+  const display =
+    entries.length === 0
+      ? '—'
+      : entries
+          .map(
+            ([cur, cents]) =>
+              `${formatPrice(cents, cur)}`,
+          )
+          .join(' · ');
+  return (
+    <Link
+      href="/plans"
+      className="rounded-3xl border border-emerald-500/30 bg-emerald-500/5 p-6 transition hover:border-accent/50"
+    >
+      <p className="text-[10px] uppercase tracking-widest text-cream-dim">
+        MRR
+      </p>
+      <p
+        className="mt-3 text-[20px] leading-[24px] text-cream"
+        style={{ fontFamily: 'var(--font-inter)', fontWeight: 700 }}
+      >
+        {display}
+      </p>
+      <p className="mt-1 text-xs text-cream-dim">monthly recurring</p>
+    </Link>
   );
 }
 
@@ -382,11 +517,11 @@ function RatingStat({
 }) {
   const tone =
     ratingAvg === null
-      ? 'border-neutral-800 bg-bg-surface'
+      ? 'border-bg-muted bg-bg-surface'
       : ratingAvg >= 4.5
         ? 'border-emerald-500/30 bg-emerald-500/5'
         : ratingAvg >= 4
-          ? 'border-neutral-800 bg-bg-surface'
+          ? 'border-bg-muted bg-bg-surface'
           : 'border-amber-500/30 bg-amber-500/5';
   return (
     <Link
@@ -399,7 +534,7 @@ function RatingStat({
       <div className="mt-3 flex items-baseline gap-1">
         <p
           className="text-[28px] leading-[32px] text-cream"
-          style={{ fontFamily: 'var(--font-fraunces)', fontWeight: 700 }}
+          style={{ fontFamily: 'var(--font-inter)', fontWeight: 700 }}
         >
           {ratingAvg !== null ? ratingAvg.toFixed(2) : '—'}
         </p>
@@ -424,7 +559,7 @@ function CancellationStat({
   const pct = Math.round(rate * 1000) / 10;
   const tone =
     total === 0
-      ? 'border-neutral-800 bg-bg-surface'
+      ? 'border-bg-muted bg-bg-surface'
       : rate >= 0.15
         ? 'border-red-500/40 bg-red-500/5'
         : rate >= 0.07
@@ -440,7 +575,7 @@ function CancellationStat({
       </p>
       <p
         className="mt-3 text-[28px] leading-[32px] text-cream"
-        style={{ fontFamily: 'var(--font-fraunces)', fontWeight: 700 }}
+        style={{ fontFamily: 'var(--font-inter)', fontWeight: 700 }}
       >
         {total === 0 ? '—' : `${pct}%`}
       </p>

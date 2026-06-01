@@ -122,7 +122,7 @@ function Stat({
       </p>
       <p
         className="mt-3 text-[28px] leading-[32px] text-cream"
-        style={{ fontFamily: 'var(--font-fraunces)', fontWeight: 700 }}
+        style={{ fontFamily: 'var(--font-inter)', fontWeight: 700 }}
       >
         {value}
       </p>
@@ -163,7 +163,7 @@ function RatingStat({
       <div className="mt-3 flex items-baseline gap-1">
         <p
           className="text-[28px] leading-[32px] text-cream"
-          style={{ fontFamily: 'var(--font-fraunces)', fontWeight: 700 }}
+          style={{ fontFamily: 'var(--font-inter)', fontWeight: 700 }}
         >
           {ratingAvg !== null ? ratingAvg.toFixed(2) : '—'}
         </p>
@@ -197,7 +197,7 @@ function CancellationStat({
       </p>
       <p
         className="mt-3 text-[28px] leading-[32px] text-cream"
-        style={{ fontFamily: 'var(--font-fraunces)', fontWeight: 700 }}
+        style={{ fontFamily: 'var(--font-inter)', fontWeight: 700 }}
       >
         {pct}%
       </p>
@@ -229,7 +229,7 @@ function PendingFeesStat({
       </p>
       <p
         className="mt-3 text-[28px] leading-[32px] text-cream"
-        style={{ fontFamily: 'var(--font-fraunces)', fontWeight: 700 }}
+        style={{ fontFamily: 'var(--font-inter)', fontWeight: 700 }}
       >
         {count}
       </p>
@@ -253,7 +253,7 @@ function RankingCard({
     <div className="rounded-3xl border border-bg-elevated bg-bg-surface p-7">
       <h2
         className="text-xl text-cream"
-        style={{ fontFamily: 'var(--font-fraunces)' }}
+        style={{ fontFamily: 'var(--font-inter)' }}
       >
         {title}
       </h2>
@@ -262,7 +262,7 @@ function RankingCard({
       {vendors.length === 0 ? (
         <p className="mt-6 text-sm text-cream-dim">Nothing to show yet.</p>
       ) : (
-        <ul className="mt-5 divide-y divide-neutral-800">
+        <ul className="mt-5 divide-y divide-bg-muted">
           {vendors.map((v) => (
             <li key={v.vendor_id} className="flex items-center justify-between gap-4 py-3">
               <div>

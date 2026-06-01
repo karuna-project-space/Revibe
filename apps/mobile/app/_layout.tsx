@@ -1,16 +1,11 @@
 import '../src/theme/global.css';
 
 import {
-  Fraunces_300Light,
-  Fraunces_400Regular,
-  Fraunces_400Regular_Italic,
-  Fraunces_700Bold,
-  useFonts as useFraunces,
-} from '@expo-google-fonts/fraunces';
-import {
+  Inter_300Light,
   Inter_400Regular,
   Inter_500Medium,
   Inter_600SemiBold,
+  Inter_700Bold,
   useFonts as useInter,
 } from '@expo-google-fonts/inter';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -55,18 +50,14 @@ function AuthGate({ children }: { children: React.ReactNode }) {
 }
 
 export default function RootLayout() {
-  const [fraunces] = useFraunces({
-    Fraunces_300Light,
-    Fraunces_400Regular,
-    Fraunces_400Italic_opsz72: Fraunces_400Regular_Italic,
-    Fraunces_700Bold,
-  });
   const [inter] = useInter({
+    Inter_300Light,
     Inter_400Regular,
     Inter_500Medium,
     Inter_600SemiBold,
+    Inter_700Bold,
   });
-  const ready = fraunces && inter;
+  const ready = inter;
 
   const onLayoutRootView = useCallback(async () => {
     if (ready) await SplashScreen.hideAsync().catch(() => {});
@@ -77,7 +68,7 @@ export default function RootLayout() {
   return (
     <View
       onLayout={onLayoutRootView}
-      style={{ flex: 1, backgroundColor: '#1a100a' }}
+      style={{ flex: 1, backgroundColor: '#0b1626' }}
     >
       <GestureHandlerRootView style={{ flex: 1 }}>
         <SafeAreaProvider>
@@ -87,7 +78,7 @@ export default function RootLayout() {
               <Stack
                 screenOptions={{
                   headerShown: false,
-                  contentStyle: { backgroundColor: '#1a100a' },
+                  contentStyle: { backgroundColor: '#0b1626' },
                   animation: 'slide_from_right',
                 }}
               >
